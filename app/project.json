@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "name": "translat",
+  "kind": "application",
+  "backend": "ensemble12",
+  "cpu": "8086",
+  "long_name": "Translator",
+  "token": "TRNS",
+  "sources": [{"language": "nasm", "path": "translat.nasm"}],
+  "view": {"width": 560, "height": 420},
+  "native_runtime_tested": false
+}

@@ -1,0 +1,45 @@
+TRANSLATOR - Woerterbuch Deutsch-Englisch fuer GeoWorks 1 (Ensemble 1.2 / 1.28)
+================================================================================
+Version 1.0
+
+DATEIEN
+  TRANSLAT.GEO       das Programm (Name "Translator", Symbol: zwei Flaggen)
+                     - entsteht mit build.sh im SDK pcgeos-1-sdk-v2
+  TRANSLAT.DAT       das Woerterbuch (rund 52 MB, 393 000 Uebersetzungen)
+  Umwandler\         translator_umwandeln.py (+ .bat) fuer neue Fassungen
+
+INSTALLATION
+  1. GeoWorks beenden.
+  2. TRANSLAT.GEO nach GEOWORKS\WORLD kopieren.
+  3. Im Ordner GEOWORKS\DOCUMENT einen Ordner TRANSLAT anlegen und
+     TRANSLAT.DAT hineinkopieren.
+     (Translator sucht auch in GEOWORKS\DOCUMENT und in GEOWORKS selbst.)
+  4. GeoWorks starten, im GeoManager "Translator" doppelklicken.
+
+BEDIENUNG
+  Tippen                 Suchwort; Treffer erscheinen sofort (bis 60)
+  Ruecktaste / Esc       ein Zeichen / alles loeschen
+  Tab                    Richtung Deutsch>Englisch / Englisch>Deutsch
+  Klick auf Treffer      dessen Uebersetzung in der anderen Richtung
+  Pfeil hoch/runter, Bild auf/ab, Knoepfe Hoch/Runter    blaettern
+  Knoepfe oben           Richtung, Loeschen, Hoch, Runter, Kopieren, Info
+  Menue Datei            Deutsch > Englisch, Englisch > Deutsch,
+                         Treffer kopieren, Info, Verlassen
+  Menue Hilfe            Hilfe zu Translator
+
+  Umlaute: Haeuser, Haeuser (mit Umlaut) und Hauser finden dasselbe. Artikel und "to"
+  darf man weglassen (go findet "to go").
+
+NEUE WOERTERBUCH-FASSUNG
+  de-en.txt.gz von https://ftp.tu-chemnitz.de/pub/Local/urz/ding/de-en/
+  (oder de-en.txt aus dem Paket "trans-de-en") in den Ordner Umwandler legen,
+  Translator-Umwandeln.bat doppelklicken (oder in WSL:
+  python3 translator_umwandeln.py de-en.txt), dann die neue TRANSLAT.DAT nach
+  GEOWORKS\DOCUMENT\TRANSLAT kopieren. Dauer etwa eine Minute.
+  Zum Pruefen auf dem PC:  python3 translator_suche.py TRANSLAT.DAT de Haus
+
+WOERTERBUCH UND LIZENZ
+  Ding / BEOLINGUS, (c) Frank Richter, TU Chemnitz, dict.tu-chemnitz.de,
+  GNU General Public License Version 2 oder spaeter. TRANSLAT.DAT ist eine
+  umgewandelte Fassung dieser Datei und steht unter derselben Lizenz.
+  Translator selbst (Programm, Umwandler): MIT-Lizenz.

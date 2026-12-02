@@ -1,0 +1,101 @@
+#!/usr/bin/perl
+# Post-build step for Translator (taken over from GeoLosung) (pcgeos-1-sdk-v2, ensemble12 backend):
+#  * menus "Datei" and "Hilfe" (GenInteraction + GenTriggers) in the
+#    interface block (res 3), built like the menus of the Notizblock
+#  * application icon (moniker list + six bitmap resources), like Schnecke
+# usage: postbuild.pl in.geo out.geo icon_dir width height
+use strict; use warnings;
+use lib (($ENV{SDK} || "../pcgeos-1-sdk-v2") . "/tools/lib");
+use PCGEOS::Geos1::Format qw(from_bytes);
+use PCGEOS::Geos1::Writer qw(build_geode);
+use PCGEOS::Ensemble12::Objects qw(object_block text_moniker SAME_BLOCK);
+my ($in,$out,$dir,$w,$h)=@ARGV; die "usage\n" unless $h;
+sub slurp {open my $f,'<:raw',$_[0] or die "$_[0]: $!"; local $/; <$f>}
+sub set16 {my ($r,$at,$v)=@_; substr($$r,$at,2)=pack('v',$v)}
+sub base {my ($ord,%o)=@_; pack('v14',0x3000,$ord,0,8,0,0,@{$o{sibling}//[0,0]},@{$o{child}//[0,0]},$o{moniker}//0,$o{accel}//0,$o{hints}//0,$o{states}//0xc000)}
+sub moniker {my ($text,$mn)=@_; pack('vvCC',1,0,0,$mn//0xff).$text."\0"}
+my $g=from_bytes(slurp($in),$in);
+my @res=map {{data=>$_->{data},flags=>$_->{flags},relocations=>[map {[$_->{info},$_->{extra},$_->{offset}]} @{$_->{relocations}}]}} @{$g->{resources}};
+die "expected the 5 ensemble12 resources\n" unless @res==5;
+# the app keeps its variables from DGROUP offset 0xA0 on: the method table
+# (0x52 + 6 bytes per method) must end below that
+my $nm=ord(substr($res[1]{data},0x46,1));
+die "too many methods ($nm): method table would overlap the variables at 0xA0\n" if 0x52+6*$nm>0xA0;
+my $title=$g->{long_name}; my $token=pack('H*',substr($g->{token_hex},0,8));
+
+# ---- interface block (resource 3): primary, title, view as the SDK builds them ----
+my ($primary_h,$title_h,$view_h,$app_h)=(0x24,0x26,0x28,0x24);
+my $primary=base(88,sibling=>[$app_h|1,0x1004],child=>[$view_h,SAME_BLOCK],moniker=>$title_h)."\0" x 5;
+set16(\$primary,0x1c,0x22); set16(\$primary,0x1e,0x80);
+my $mkview=sub {my $sib=shift; my $v=base(75,sibling=>$sib); $v.="\0" x (71-length($v));
+  my %f=(0x20=>1,0x24=>1,0x2a=>15,0x2e=>0x8000,0x32=>$w,0x34=>$h,0x36=>$w,0x38=>$h,0x3a=>10,0x3c=>10,0x3e=>20,0x40=>15,0x44=>0x1000);
+  set16(\$v,$_,$f{$_}) for keys %f; substr($v,0x46,1)=pack('C',1); $v};
+my $check=object_block(3,{$primary_h=>[$primary,3],$title_h=>[text_moniker($title),2],$view_h=>[$mkview->([$primary_h|1,SAME_BLOCK]),7]},6);
+die "interface block differs from the SDK build - layout assumption broken\n" unless $check eq $res[3]{data};
+
+# ---- menus "Datei" and "Hilfe" ----
+# Datei: hint 0x4047 puts our group (directions, Treffer kopieren, Info) into the
+# file menu that Motif builds (it adds Verlassen). Hilfe: own menu.
+# GEOS 1 character set: 0xC8 = guillemet
+my %chunks=($primary_h=>[$primary,3],$title_h=>[text_moniker($title),2]);
+my ($fm,$fm_m,$fm_hints)=(0x2a,0x2c,0x2e);
+my @items=(["Deutsch \xc8 Englisch",0x0c00],["Englisch \xc8 Deutsch",0x0c01],['Treffer kopieren',0x0c05],['Info',0x0c03]);
+my $hm=0x30+4*@items; my ($hm_m,$hm_hints,$ht,$ht_m)=($hm+2,$hm+4,$hm+6,$hm+8);
+$chunks{$view_h}=[$mkview->([$fm,SAME_BLOCK]),7];
+$chunks{$fm}=[base(80,sibling=>[$hm,SAME_BLOCK],child=>[0x30,SAME_BLOCK],hints=>$fm_hints).pack('C',2),3];
+$chunks{$fm_m}=["\0",2]; $chunks{$fm_hints}=[pack('v8',0x4005,4,0x4047,4,0x4006,4,0x4007,4),2];
+for my $i (0..$#items) {
+  my ($label,$msg)=@{$items[$i]}; my $th=0x30+4*$i; my $mh=$th+2;
+  my $sib=$i<$#items ? [$th+4,SAME_BLOCK] : [$fm|1,SAME_BLOCK];
+  $chunks{$th}=[base(68,sibling=>$sib,moniker=>$mh,states=>0xc004).pack('vvv',0,0x1000,$msg),7];   # output = own process
+  $chunks{$mh}=[moniker($label,0),2];
+}
+$chunks{$hm}=[base(80,sibling=>[$primary_h|1,SAME_BLOCK],child=>[$ht,SAME_BLOCK],moniker=>$hm_m,hints=>$hm_hints).pack('C',2),3];
+$chunks{$hm_m}=[moniker('Hilfe',0),2]; $chunks{$hm_hints}=[pack('vv',0x4005,4),2];
+# "Hilfe zu Translator": a dialog in the menu (opens by itself), built like
+# the help of GeoZeit and "Nacht der Amateure": GenTextDisplay with formatted
+# text (tools/gen_helptext.py), buttons Seite hoch / Seite runter (messages
+# 0x226B/0x226C to the text) / Schliessen
+my $vh=$hm+10;
+my %H; my $c=$vh+2;
+for my $k (qw(dlgh text texth txt crun cel prun pel bar barh up upm dn dnm cl clm)) { $H{$k}=$c; $c+=2; }
+die "help chunks: cel/pel must be 0x56/0x5a for gen_helptext.py\n" unless $H{cel}==0x56 && $H{pel}==0x5a;
+$chunks{$ht}=[base(80,sibling=>[$hm|1,SAME_BLOCK],child=>[$H{text},SAME_BLOCK],moniker=>$ht_m,hints=>$H{dlgh}).pack('C',0x42),3];
+$chunks{$ht_m}=[moniker('Hilfe zu Translator',0),2];
+$chunks{$H{dlgh}}=[pack('v8',0x4041,0x10,0x10c7,0x1081,0,0,0x8300,0x8300),2];
+$chunks{$H{text}}=[base(85,sibling=>[$H{bar},SAME_BLOCK],hints=>$H{texth}).pack('v10',$H{txt},$H{crun},$H{prun},0,0,0x00c2,0xffff,0,0x01c0,16).pack('CC',0x22,0xc2),3];
+$chunks{$H{texth}}=[pack('v4',0x4200,8,0x600f,0),2];
+$chunks{$H{$_}}=[slurp("out/help_$_.bin"),2] for qw(txt crun cel prun pel);
+$chunks{$H{bar}}=[base(80,sibling=>[$ht|1,SAME_BLOCK],child=>[$H{up},SAME_BLOCK],hints=>$H{barh}).pack('C',0x82),3];
+$chunks{$H{barh}}=[pack('vv',0x4042,4),2];
+$chunks{$H{up}}=[base(68,sibling=>[$H{dn},SAME_BLOCK],moniker=>$H{upm}).pack('vvv',$H{text},SAME_BLOCK,0x226b),3];
+$chunks{$H{upm}}=[moniker('Seite hoch',0xff),2];
+$chunks{$H{dn}}=[base(68,sibling=>[$H{cl},SAME_BLOCK],moniker=>$H{dnm}).pack('vvv',$H{text},SAME_BLOCK,0x226c),3];
+$chunks{$H{dnm}}=[moniker('Seite runter',0xff),2];
+$chunks{$H{cl}}=[base(68,sibling=>[$H{bar}|1,SAME_BLOCK],moniker=>$H{clm},states=>0xc080).pack('vvv',0,0,0),3];
+$chunks{$H{clm}}=[moniker("Schlie\xa7en",0xff),2];
+# view: grows with the window (hints 0x4015/0x4014 expand to the parent)
+{ my $v=$chunks{$view_h}[0]; set16(\$v,0x36,10000); set16(\$v,0x38,10000); set16(\$v,0x18,$vh); $chunks{$view_h}[0]=$v; }
+$chunks{$vh}=[pack('v4',0x4015,4,0x4014,4),2];
+my $count=($H{clm}+2-0x20)/2; $count++ if $count%2;
+$res[3]{data}=object_block(3,\%chunks,$count);
+my @menu_items=(@items,1);
+
+# ---- application block with icon moniker list (resource 4) ----
+my $app=pack('v14',0x3000,71,0,8,0,0,0,0,0x24,0x1003,0x2a,0,0,0x4000);
+$app.="\0" x (198-length($app));
+set16(\$app,28,0x28); substr($app,30,4)=$token; substr($app,197,1)=pack('C',0x80);
+my @types=([5,0x20c6],[6,0x20c1],[7,0x10c6],[8,0x10c1],[9,0x20e1],[10,0x10e1]);
+my $list=pack('vvv',0x1081,0x26,0x4000); $list.=pack('vvv',$_->[1],0x22,0x1000|$_->[0]) for @types;
+$res[4]{data}=object_block(4,{0x24=>[$app,3],0x26=>[text_moniker($title),2],0x28=>[pack('v4',0x24,0x1003,0,0),2],0x2a=>[$list,2]},6);
+for my $t (@types) {
+  my ($n)=@$t; my $b=object_block($n,{0x22=>[slurp("$dir/mon_$n.bin"),2]},2);
+  substr($b,4,2)=pack('v',0xc000); push @res,{data=>$b,flags=>0x1c7a,relocations=>[[0x23,0,0]]};
+}
+my $new=build_geode(name=>$g->{name},extension=>$g->{extension},long_name=>$title,token=>$token,
+  attributes=>$g->{attributes},file_type=>1,release=>$g->{release},protocol=>$g->{protocol},
+  kernel_protocol=>$g->{kernel_protocol},udata_size=>$g->{udata_size},resources=>\@res,
+  imports=>[(map {{name=>$_->{name},attributes=>$_->{attributes},protocol=>$_->{protocol}}} @{$g->{imports}})],
+  process_class=>[1,0x40],application_object=>[4,0x24]);
+open my $f,'>:raw',$out or die; print $f $new->{raw}; close $f;
+printf "%s: %d bytes, %d resources, menu items %d\n",$out,length($new->{raw}),scalar @res,scalar @menu_items;

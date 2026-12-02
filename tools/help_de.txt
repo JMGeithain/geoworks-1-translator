@@ -1,0 +1,54 @@
+# Translator Hilfe -> echtes Hilfefenster (tools/gen_helptext.py, wie GeoLosung).
+# Zeilen: "H " Ueberschrift, "T " Text, "B " Aufzaehlung, "C " Fortsetzung
+# einer Aufzaehlung, "S " hervorgehobene Zeile, leere Zeile = Absatzende.
+# Das Textobjekt bricht die Zeilen selbst um.
+S Zum Blättern in dieser Hilfe…
+B Die Bildlaufleiste rechts benutzen oder die Knöpfe Seite hoch und Seite runter unten im Fenster.
+
+H ÜBERSICHT
+T Translator ist ein Wörterbuch Deutsch – Englisch und Englisch – Deutsch mit
+T rund 390 000 Übersetzungen. Es arbeitet ganz ohne Internet mit der Datei
+T TRANSLAT.DAT.
+
+H SUCHEN
+B Einfach lostippen: die Treffer erscheinen nach jedem Buchstaben. Gezeigt werden
+C alle Einträge, die mit dem Suchwort beginnen, die kürzesten zuerst.
+B Groß- und Kleinschreibung spielt keine Rolle. Umlaute kann man eingeben,
+C weglassen oder umschreiben: Hauser, Häuser und Haeuser finden dasselbe.
+B Artikel und „to“ darf man weglassen: go findet auch „to go“, Haus auch „das Haus“.
+B Rücktaste löscht ein Zeichen, Esc oder Löschen die ganze Eingabe.
+B Es werden höchstens 60 Treffer gezeigt. Gibt es mehr, steht „60+ Treffer“ neben
+C dem Eingabefeld; ein längeres Suchwort grenzt sie ein.
+
+H RICHTUNG
+B Der Knopf links oben, die Tabulatortaste oder das Menü Datei wechselt zwischen
+C Deutsch » Englisch und Englisch » Deutsch.
+B Ein Klick auf einen Treffer schlägt seine Übersetzung in der anderen Richtung
+C nach – praktisch, um die Bedeutung zu prüfen.
+
+H LESEN DER EINTRÄGE
+T Blau steht das Stichwort, weiß darunter die Übersetzung. Mehrere gleichwertige
+T Wörter sind durch Strichpunkte getrennt.
+B {m} {f} {n} männlich, weiblich, sächlich, {pl} Mehrzahl
+B {vt} {vi} {vr} Verb mit / ohne Objekt / rückbezüglich, {adj} {adv} Eigenschafts- und Umstandswort
+B [ugs.] umgangssprachlich, [geh.] gehoben, [Br.] [Am.] britisch, amerikanisch
+B In runden Klammern stehen Erklärungen, in eckigen das Fachgebiet.
+
+H BLÄTTERN UND KOPIEREN
+B Hoch und Runter oder Bild auf und Bild ab: seitenweise, Pfeiltasten hoch und
+C runter: zeilenweise.
+B Kopieren oder Datei / Treffer kopieren legt alle gezeigten Treffer als Text in
+C die Zwischenablage, je Treffer eine Zeile: Stichwort, Tabulator, Übersetzung.
+
+H DAS WÖRTERBUCH
+T TRANSLAT.DAT gehört in den Ordner DOCUMENT\TRANSLAT im GeoWorks-Verzeichnis
+T (Translator sucht auch in DOCUMENT und im GeoWorks-Verzeichnis selbst).
+T Eine neue Fassung entsteht auf dem PC mit dem Umwandler aus der Datei de-en.txt
+T von dict.tu-chemnitz.de.
+T Wörterbuch: Ding / BEOLINGUS, © Frank Richter, TU Chemnitz, GNU General Public
+T License Version 2 oder später.
+
+H TASTEN
+B Buchstaben, Ziffern, Leertaste: Suchwort. Rücktaste, Esc: löschen.
+B Tab: Richtung wechseln.
+B Pfeil hoch und runter, Bild auf und ab: blättern.
