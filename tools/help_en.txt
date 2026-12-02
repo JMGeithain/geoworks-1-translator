@@ -1,0 +1,53 @@
+# Translator help (English) -> real help window (tools/gen_helptext.py en).
+# Lines: "H " heading, "T " text, "B " bullet, "C " continuation of a bullet,
+# "S " highlighted line, empty line = end of paragraph.
+S To scroll through this help…
+B Use the scroll bar on the right or the buttons Page Up and Page Down at the bottom.
+
+H OVERVIEW
+T Translator is an English – German and German – English dictionary with about
+T 390,000 translations. It works without any Internet connection, using the
+T file TRANSLAT.DAT.
+
+H SEARCHING
+B Just start typing: the results appear after every letter. All entries that
+C begin with the typed word are shown, the shortest first.
+B Upper and lower case do not matter. German umlauts may be typed, left out or
+C written as ae, oe, ue: Hauser, Häuser and Haeuser find the same.
+B "to" and articles may be left out: go also finds "to go".
+B Backspace deletes a character, Esc or Clear the whole entry.
+B At most 60 results are shown. If there are more, "60+ found" appears next to
+C the entry field; a longer word narrows them down.
+
+H DIRECTION
+B The button at the top left, the Tab key or the File menu switches between
+C English » German and German » English.
+B A click on a result looks its translation up in the other direction – handy
+C for checking the meaning.
+
+H READING THE ENTRIES
+T The headword is shown in blue, its translation in white below. Words of the
+T same meaning are separated by semicolons.
+B {m} {f} {n} masculine, feminine, neuter, {pl} plural
+B {vt} {vi} {vr} transitive, intransitive, reflexive verb, {adj} {adv} adjective, adverb
+B [coll.] colloquial, [Br.] [Am.] British, American; [ugs.] is German colloquial
+B Round brackets hold explanations, square brackets the subject area.
+
+H SCROLLING AND COPYING
+B Up and Down or Page Up and Page Down: by pages; arrow keys up and down: a
+C little at a time.
+B Copy or File / Copy results puts all results shown on the clipboard as text,
+C one line per result: headword, tab, translation.
+
+H THE DICTIONARY
+T TRANSLAT.DAT belongs in the folder DOCUMENT\TRANSLAT in the GeoWorks directory
+T (Translator also looks in DOCUMENT and in the GeoWorks directory itself).
+T A new edition is made on the PC with the converter from the file de-en.txt
+T from dict.tu-chemnitz.de.
+T Dictionary: Ding / BEOLINGUS, © Frank Richter, TU Chemnitz, GNU General Public
+T License version 2 or later.
+
+H KEYS
+B Letters, digits, space: the search word. Backspace, Esc: delete.
+B Tab: switch direction.
+B Arrow up and down, Page Up and Page Down: scroll.

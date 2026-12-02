@@ -3,13 +3,13 @@
 #  * menus "Datei" and "Hilfe" (GenInteraction + GenTriggers) in the
 #    interface block (res 3), built like the menus of the Notizblock
 #  * application icon (moniker list + six bitmap resources), like Schnecke
-# usage: postbuild.pl in.geo out.geo icon_dir width height
+# usage: postbuild.pl in.geo out.geo icon_dir width height [de|en]
 use strict; use warnings;
 use lib (($ENV{SDK} || "../pcgeos-1-sdk-v2") . "/tools/lib");
 use PCGEOS::Geos1::Format qw(from_bytes);
 use PCGEOS::Geos1::Writer qw(build_geode);
 use PCGEOS::Ensemble12::Objects qw(object_block text_moniker SAME_BLOCK);
-my ($in,$out,$dir,$w,$h)=@ARGV; die "usage\n" unless $h;
+my ($in,$out,$dir,$w,$h,$lang)=@ARGV; die "usage\n" unless $h; $lang||='de'; my $EN=$lang eq 'en';
 sub slurp {open my $f,'<:raw',$_[0] or die "$_[0]: $!"; local $/; <$f>}
 sub set16 {my ($r,$at,$v)=@_; substr($$r,$at,2)=pack('v',$v)}
 sub base {my ($ord,%o)=@_; pack('v14',0x3000,$ord,0,8,0,0,@{$o{sibling}//[0,0]},@{$o{child}//[0,0]},$o{moniker}//0,$o{accel}//0,$o{hints}//0,$o{states}//0xc000)}
@@ -39,7 +39,8 @@ die "interface block differs from the SDK build - layout assumption broken\n" un
 # GEOS 1 character set: 0xC8 = guillemet
 my %chunks=($primary_h=>[$primary,3],$title_h=>[text_moniker($title),2]);
 my ($fm,$fm_m,$fm_hints)=(0x2a,0x2c,0x2e);
-my @items=(["Deutsch \xc8 Englisch",0x0c00],["Englisch \xc8 Deutsch",0x0c01],['Treffer kopieren',0x0c05],['Info',0x0c03]);
+my @items=$EN ? (["English \xc8 German",0x0c01],["German \xc8 English",0x0c00],['Copy results',0x0c05],['Info',0x0c03])
+             : (["Deutsch \xc8 Englisch",0x0c00],["Englisch \xc8 Deutsch",0x0c01],['Treffer kopieren',0x0c05],['Info',0x0c03]);
 my $hm=0x30+4*@items; my ($hm_m,$hm_hints,$ht,$ht_m)=($hm+2,$hm+4,$hm+6,$hm+8);
 $chunks{$view_h}=[$mkview->([$fm,SAME_BLOCK]),7];
 $chunks{$fm}=[base(80,sibling=>[$hm,SAME_BLOCK],child=>[0x30,SAME_BLOCK],hints=>$fm_hints).pack('C',2),3];
@@ -51,7 +52,7 @@ for my $i (0..$#items) {
   $chunks{$mh}=[moniker($label,0),2];
 }
 $chunks{$hm}=[base(80,sibling=>[$primary_h|1,SAME_BLOCK],child=>[$ht,SAME_BLOCK],moniker=>$hm_m,hints=>$hm_hints).pack('C',2),3];
-$chunks{$hm_m}=[moniker('Hilfe',0),2]; $chunks{$hm_hints}=[pack('vv',0x4005,4),2];
+$chunks{$hm_m}=[moniker($EN?'Help':'Hilfe',0),2]; $chunks{$hm_hints}=[pack('vv',0x4005,4),2];
 # "Hilfe zu Translator": a dialog in the menu (opens by itself), built like
 # the help of GeoZeit and "Nacht der Amateure": GenTextDisplay with formatted
 # text (tools/gen_helptext.py), buttons Seite hoch / Seite runter (messages
@@ -61,7 +62,7 @@ my %H; my $c=$vh+2;
 for my $k (qw(dlgh text texth txt crun cel prun pel bar barh up upm dn dnm cl clm)) { $H{$k}=$c; $c+=2; }
 die "help chunks: cel/pel must be 0x56/0x5a for gen_helptext.py\n" unless $H{cel}==0x56 && $H{pel}==0x5a;
 $chunks{$ht}=[base(80,sibling=>[$hm|1,SAME_BLOCK],child=>[$H{text},SAME_BLOCK],moniker=>$ht_m,hints=>$H{dlgh}).pack('C',0x42),3];
-$chunks{$ht_m}=[moniker('Hilfe zu Translator',0),2];
+$chunks{$ht_m}=[moniker($EN?'Translator Help':'Hilfe zu Translator',0),2];
 $chunks{$H{dlgh}}=[pack('v8',0x4041,0x10,0x10c7,0x1081,0,0,0x8300,0x8300),2];
 $chunks{$H{text}}=[base(85,sibling=>[$H{bar},SAME_BLOCK],hints=>$H{texth}).pack('v10',$H{txt},$H{crun},$H{prun},0,0,0x00c2,0xffff,0,0x01c0,16).pack('CC',0x22,0xc2),3];
 $chunks{$H{texth}}=[pack('v4',0x4200,8,0x600f,0),2];
@@ -69,11 +70,11 @@ $chunks{$H{$_}}=[slurp("out/help_$_.bin"),2] for qw(txt crun cel prun pel);
 $chunks{$H{bar}}=[base(80,sibling=>[$ht|1,SAME_BLOCK],child=>[$H{up},SAME_BLOCK],hints=>$H{barh}).pack('C',0x82),3];
 $chunks{$H{barh}}=[pack('vv',0x4042,4),2];
 $chunks{$H{up}}=[base(68,sibling=>[$H{dn},SAME_BLOCK],moniker=>$H{upm}).pack('vvv',$H{text},SAME_BLOCK,0x226b),3];
-$chunks{$H{upm}}=[moniker('Seite hoch',0xff),2];
+$chunks{$H{upm}}=[moniker($EN?'Page Up':'Seite hoch',0xff),2];
 $chunks{$H{dn}}=[base(68,sibling=>[$H{cl},SAME_BLOCK],moniker=>$H{dnm}).pack('vvv',$H{text},SAME_BLOCK,0x226c),3];
-$chunks{$H{dnm}}=[moniker('Seite runter',0xff),2];
+$chunks{$H{dnm}}=[moniker($EN?'Page Down':'Seite runter',0xff),2];
 $chunks{$H{cl}}=[base(68,sibling=>[$H{bar}|1,SAME_BLOCK],moniker=>$H{clm},states=>0xc080).pack('vvv',0,0,0),3];
-$chunks{$H{clm}}=[moniker("Schlie\xa7en",0xff),2];
+$chunks{$H{clm}}=[moniker($EN?'Close':"Schlie\xa7en",0xff),2];
 # view: grows with the window (hints 0x4015/0x4014 expand to the parent)
 { my $v=$chunks{$view_h}[0]; set16(\$v,0x36,10000); set16(\$v,0x38,10000); set16(\$v,0x18,$vh); $chunks{$view_h}[0]=$v; }
 $chunks{$vh}=[pack('v4',0x4015,4,0x4014,4),2];

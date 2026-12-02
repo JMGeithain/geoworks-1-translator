@@ -1,5 +1,6 @@
 ; SPDX-License-Identifier: MIT
 ; Translator - Woerterbuch Deutsch-Englisch / Englisch-Deutsch
+; (English edition: assemble with ENGLISH defined, see build.sh)
 ; fuer GeoWorks Ensemble 1.2 (Kernel 1.28).
 ; 8086, NASM, SDK pcgeos-1-sdk-v2 (ensemble12 adapter). Menus, help window
 ; and icon are added by tools/postbuild.pl (built like GeoLosung).
@@ -245,8 +246,13 @@ get_bounds:
 startup:
  mov word [V_INIT],1
  mov word [V_MODE],0
+%ifdef ENGLISH
+ mov word [V_DIR],1                ; English > German first
+ mov word [V_FILE],0
+%else
  mov word [V_DIR],0
  mov word [V_FILE],0
+%endif
  mov word [V_ELEN],0
  mov word [V_NRES],0
  mov word [V_MORE],0
@@ -1154,6 +1160,19 @@ paint_results:
 .r:
  ret
 
+%ifdef ENGLISH
+s_nofile0: db 'The dictionary is missing',0
+s_badfile0: db 'TRANSLAT.DAT is not a Translator file',0
+s_nofile1: db 'Translator needs the file TRANSLAT.DAT. Please copy it to the folder DOCUMENT\TRANSLAT in the GeoWorks directory (or to DOCUMENT) and start Translator again.',0
+s_nofile2: db 'The file is made on the PC with the converter from the free Ding dictionary (de-en.txt, TU Chemnitz).',0
+s_intro0: db 'Welcome to Translator',0
+s_intro1: db 'Just type a word ',0xd0,' the results appear at once. German umlauts may be typed or left out: hauser also finds H',0x8a,'user.',0
+s_intro2: db 'Tab or the button at the top left switches between English ',0xc8,' German and German ',0xc8,' English. Esc clears the entry.',0
+s_intro3: db 'A click on a result looks its translation up in the other direction.',0
+s_none: db 'No results',0
+s_none2: db 'No entry begins with this word. Maybe the other direction is meant (Tab)?',0
+s_more: db 'There are more results. A longer word narrows them down.',0
+%else
 s_nofile0: db 'Das W',0x9a,'rterbuch fehlt',0
 s_badfile0: db 'TRANSLAT.DAT ist keine Translator-Datei',0
 s_nofile1: db 'Translator braucht die Datei TRANSLAT.DAT. Bitte in den Ordner DOCUMENT\TRANSLAT im GeoWorks-Verzeichnis kopieren (oder nach DOCUMENT) und Translator neu starten.',0
@@ -1165,6 +1184,7 @@ s_intro3: db 'Ein Klick auf einen Treffer schl',0x8a,'gt seine ',0x86,'bersetzun
 s_none: db 'Keine Treffer',0
 s_none2: db 'Kein Eintrag beginnt mit diesem Suchwort. Vielleicht ist die andere Richtung gemeint (Tab)?',0
 s_more: db 'Es gibt weitere Treffer. Ein l',0x8a,'ngeres Suchwort grenzt sie ein.',0
+%endif
 
 ; the input row: direction, input field, number of results
 field_row:
@@ -1250,9 +1270,15 @@ field_row:
  call text_msg
 .r:
  ret
+%ifdef ENGLISH
+s_de: db 'German:',0
+s_en: db 'English:',0
+s_hits: db ' found',0
+%else
 s_de: db 'Deutsch:',0
 s_en: db 'Englisch:',0
 s_hits: db ' Treffer',0
+%endif
 
 ; info page: size byte, colour byte, text, NUL ... 0
 paint_page:
@@ -1315,8 +1341,22 @@ paint_page:
  call draw_msg
 .r:
  ret
+%ifdef ENGLISH
+s_stand: db 'Open dictionary: ',0
+%else
 s_stand: db 'Ge',0x9a,'ffnetes W',0x9a,'rterbuch: ',0
+%endif
 
+%ifdef ENGLISH
+t_info:
+ db 20,1,'Translator',0
+ db 12,2,'Version 1.0 for GeoWorks Ensemble 1.2',0
+ db 12,2,'A classic English ',0xc8,' German and German ',0xc8,' English dictionary, without any Internet.',0
+ db 12,2,'Dictionary: Ding / BEOLINGUS, ',0xa9,' Frank Richter, TU Chemnitz, dict.tu-chemnitz.de. Free software under the GNU General Public License (version 2 or later).',0
+ db 12,2,'The file TRANSLAT.DAT is made with the converter from de-en.txt.',0
+ db 11,2,'Written with the pcgeos-1-sdk-v2 (NASM). A key or a click returns to the search.',0
+ db 0
+%else
 t_info:
  db 20,1,'Translator',0
  db 12,2,'Version 1.0 f',0x9f,'r GeoWorks Ensemble 1.2',0
@@ -1325,6 +1365,7 @@ t_info:
  db 12,2,'Die Datei TRANSLAT.DAT entsteht mit dem Umwandler aus de-en.txt.',0
  db 11,2,'Geschrieben mit dem pcgeos-1-sdk-v2 (NASM). Eine Taste oder ein Klick f',0x9f,'hrt zur',0x9f,'ck zur Suche.',0
  db 0
+%endif
 
 ; ======================================================================
 ; tool bar with own buttons
@@ -1333,6 +1374,16 @@ NBTN equ 6
 btn_x:   dw 6, 132, 198, 252, 314, 384
 btn_w:   dw 122, 62, 50, 58, 66, 40
 btn_lbl: dw s_b0, s_b1, s_b2, s_b3, s_b4, s_b5
+%ifdef ENGLISH
+s_b0:  db 'German ',0xc8,' English',0
+s_b0e: db 'English ',0xc8,' German',0
+s_b1:  db 'Clear',0
+s_b2:  db 'Up',0
+s_b3:  db 'Down',0
+s_b4:  db 'Copy',0
+s_b5:  db 'Info',0
+s_copied: db 'copied',0
+%else
 s_b0:  db 'Deutsch ',0xc8,' Englisch',0
 s_b0e: db 'Englisch ',0xc8,' Deutsch',0
 s_b1:  db 'L',0x9a,'schen',0
@@ -1341,6 +1392,7 @@ s_b3:  db 'Runter',0
 s_b4:  db 'Kopieren',0
 s_b5:  db 'Info',0
 s_copied: db 'kopiert',0
+%endif
 
 ; label of button SI -> CS:SI
 btn_label:

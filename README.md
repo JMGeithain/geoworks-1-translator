@@ -1,5 +1,7 @@
 # Translator
 
+*English edition: see [below](#english-edition).*
+
 Ein klassisches **Wörterbuch Deutsch » Englisch und Englisch » Deutsch** für
 das deutsche GeoWorks Ensemble 1.2 (Kernel 1.28), ganz ohne Internet.
 Geschrieben in 8086-Assembler (NASM) mit dem SDK
@@ -45,18 +47,36 @@ die Texte der Treffer.
 ## Bauen
 
 ```sh
-SDK=/pfad/zu/pcgeos-1-sdk-v2 ./build.sh     # -> out/TRANSLAT.GEO
+SDK=/pfad/zu/pcgeos-1-sdk-v2 ./build.sh     # -> out/TRANSLAT.GEO (deutsch), out/TRANSLEN.GEO (englisch)
 ```
+
+Beide Ausgaben entstehen aus demselben Quelltext; für die englische setzt
+`build.sh` den Schalter `ENGLISH` (Ordner `app-en` wird dabei erzeugt).
 
 | Datei | Inhalt |
 |---|---|
 | `app/translat.nasm` | das Programm |
 | `app/foldtab.inc` | Umlaut-/Kleinschreibungstabelle (aus `tools/gen_foldtab.py`) |
 | `app/g1clip.inc` | Text in die Zwischenablage (aus GeoLosung) |
-| `tools/help_de.txt` | Hilfetext |
+| `tools/help_de.txt`, `tools/help_en.txt` | Hilfetext deutsch / englisch |
 | `tools/postbuild.pl` | Menüs „Datei“ und „Hilfe“, Hilfefenster, Symbol |
 | `icon/make_icon.py` | Symbol: deutsche und britische Flagge |
 | `test/t_vergleich.py` | 78 Suchen im Emulator gegen die Python-Suche |
 | `test/t_bedienung.py` | Tippen, Klicks, Blättern, Kopieren, Info |
 
 Lizenz: MIT (Programm), GPL 2+ (Wörterbuchdaten).
+
+## English edition
+
+`TRANSLEN.GEO` is the same program with an English user interface, English
+menus and an English help window. It starts in the direction
+**English » German** and uses the same dictionary file `TRANSLAT.DAT`.
+
+![English edition (emulator preview)](bilder/vorschau-emulator-en.png)
+
+1. Copy `TRANSLEN.GEO` to `GEOWORKS\WORLD`.
+2. Create `GEOWORKS\DOCUMENT\TRANSLAT` and put `TRANSLAT.DAT` into it.
+3. Start GeoWorks and double-click “Translator”.
+
+Instructions: [`dist/README.TXT`](dist/README.TXT). Both editions have their
+own token (TRNS / TRNE) and may be installed side by side.
