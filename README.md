@@ -8,8 +8,7 @@ Geschrieben in 8086-Assembler (NASM) mit dem SDK
 [pcgeos-1-sdk-v2](https://github.com/dnesbitt142/pcgeos-1-sdk-v2), aufgebaut
 wie GeoLosung.
 
-![Vorschau aus dem Emulator-Test](bilder/vorschau-emulator.png)
-*(Vorschau aus dem Testlauf im Emulator, Schriften angenähert)*
+![Translator in GeoWorks 1.28](bilder/translator-de.png)
 
 - rund **393 000 Übersetzungen**, 756 000 deutsche und 608 000 englische Suchwörter
 - Treffer erscheinen beim Tippen; Umlaute egal (Häuser = Hauser = Haeuser),
@@ -72,7 +71,7 @@ Lizenz: MIT (Programm), GPL 2+ (Wörterbuchdaten).
 menus and an English help window. It starts in the direction
 **English » German** and uses the same dictionary file `TRANSLAT.DAT`.
 
-![English edition (emulator preview)](bilder/vorschau-emulator-en.png)
+![English edition in GeoWorks 1.28](bilder/translator-en.png)
 
 1. Copy `TRANSLEN.GEO` to `GEOWORKS\WORLD`.
 2. Create `GEOWORKS\DOCUMENT\TRANSLAT` and put `TRANSLAT.DAT` into it.
