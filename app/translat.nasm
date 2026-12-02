@@ -1091,20 +1091,20 @@ paint_results:
  shl bx,1
  mov ax,[V_CY]
  mov [es:K_RY+bx],ax
- ; head word up to the TAB
- mov di,si
+ ; head word up to the TAB (BX: DI is the gstate!)
+ mov bx,si
  xor cx,cx
 .hl:
- mov al,[es:di]
+ mov al,[es:bx]
  or al,al
  jz .hd
  cmp al,9
  je .hd
- inc di
+ inc bx
  inc cx
  jmp .hl
 .hd:
- push di                          ; at the TAB (or NUL)
+ push bx                          ; at the TAB (or NUL)
  push si
  push cx
  mov ax,12
@@ -1119,16 +1119,16 @@ paint_results:
  cmp byte [es:si],0
  je .rend
  inc si                           ; translation up to the NUL
- mov di,si
+ mov bx,si
  xor cx,cx
 .tl:
- cmp byte [es:di],0
+ cmp byte [es:bx],0
  je .td
- inc di
+ inc bx
  inc cx
  jmp .tl
 .td:
- push di
+ push bx
  push si
  push cx
  mov ax,12
@@ -1350,7 +1350,7 @@ s_stand: db 'Ge',0x9a,'ffnetes W',0x9a,'rterbuch: ',0
 %ifdef ENGLISH
 t_info:
  db 20,1,'Translator',0
- db 12,2,'Version 1.0 for GeoWorks Ensemble 1.2',0
+ db 12,2,'Version 1.0.1 for GeoWorks Ensemble 1.2',0
  db 12,2,'A classic English ',0xc8,' German and German ',0xc8,' English dictionary, without any Internet.',0
  db 12,2,'Dictionary: Ding / BEOLINGUS, ',0xa9,' Frank Richter, TU Chemnitz, dict.tu-chemnitz.de. Free software under the GNU General Public License (version 2 or later).',0
  db 12,2,'The file TRANSLAT.DAT is made with the converter from de-en.txt.',0
@@ -1359,7 +1359,7 @@ t_info:
 %else
 t_info:
  db 20,1,'Translator',0
- db 12,2,'Version 1.0 f',0x9f,'r GeoWorks Ensemble 1.2',0
+ db 12,2,'Version 1.0.1 f',0x9f,'r GeoWorks Ensemble 1.2',0
  db 12,2,'Ein klassisches W',0x9a,'rterbuch Deutsch ',0xc8,' Englisch und Englisch ',0xc8,' Deutsch, ganz ohne Internet.',0
  db 12,2,'W',0x9a,'rterbuch: Ding / BEOLINGUS, ',0xa9,' Frank Richter, TU Chemnitz, dict.tu-chemnitz.de. Freie Software unter der GNU General Public License (Version 2 oder sp',0x8a,'ter).',0
  db 12,2,'Die Datei TRANSLAT.DAT entsteht mit dem Umwandler aus de-en.txt.',0

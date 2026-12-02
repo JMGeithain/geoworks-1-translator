@@ -47,6 +47,13 @@ def kernel(n, lib=False):
     ax, bx, cx, dx = r(UC_X86_REG_AX), r(UC_X86_REG_BX), r(UC_X86_REG_CX), r(UC_X86_REG_DX)
     ds, si = r(UC_X86_REG_DS), r(UC_X86_REG_SI)
     setcf(False)
+    di = r(UC_X86_REG_DI)
+    if not lib and n == 211:                     # GrCreateState: DI = new gstate
+        state['gs'] = 0x6600 + (state.get('gsn', 0) % 16); state['gsn'] = state.get('gsn', 0) + 1
+        w(UC_X86_REG_DI, state['gs']); return
+    if not lib and n in (212, 310, 330, 336, 355, 359, 362, 366, 440, 446, 447):
+        assert di == state.get('gs'), 'kernel %d: DI=%04x ist nicht der GState %04x' % (n, di, state.get('gs', 0))
+        if n == 212: state['gs'] = None
     if lib:
         if n == 135: w(UC_X86_REG_BX, 0x4444)
         elif n == 127:
@@ -97,7 +104,7 @@ def kernel(n, lib=False):
             setcf(True); w(UC_X86_REG_CX, len(chunk))
     elif n == 60:                                # FilePos BX, CX:DX
         files[bx][1] = (cx << 16) | dx
-    elif n in (73, 74, 76, 211, 212, 310, 316, 336, 346, 355, 446, 447, 489): pass
+    elif n in (73, 74, 76, 212, 310, 316, 336, 346, 355, 446, 447, 489): pass
     elif n == 95:
         assert (ax >> 8) == 0x2a
         y, m, d = state['today']
