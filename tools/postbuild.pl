@@ -96,7 +96,12 @@ $chunks{$C{bar_h}}=[pack('vv',0x4042,4),2];
 $chunks{$C{ok}}=[base(68,sibling=>[$C{bar}|1,SAME_BLOCK],moniker=>$C{ok_m},accel=>0x0f1b,hints=>$C{ok_h},states=>0xc080).pack('vvv',0,0x1000,0x0c04),7];
 $chunks{$C{ok_m}}=[moniker('OK',0xfe),2];   # 0xFE = cancel moniker: ESC triggers the button
 $chunks{$C{ok_h}}=[pack('vv',0x4003,4),2];
-my $count=($C{ok_h}+2-0x20)/2; $count++ if $count%2;
+# window size at the start: fitting the content (the view's 560 x 420), not the
+# whole screen - window hint 0x4041 with 7,2 like in the Rechner and Schnecke
+my $primary_hints=$C{ok_h}+2;
+{ my $p=$chunks{$primary_h}[0]; set16(\$p,0x18,$primary_hints); $chunks{$primary_h}[0]=$p; }
+$chunks{$primary_hints}=[pack('v2',0x4041,8).pack('v2',7,2),2];
+my $count=($primary_hints+2-0x20)/2; $count++ if $count%2;
 $res[3]{data}=object_block(3,\%chunks,$count);
 my @menu_items=(@items,1);
 
