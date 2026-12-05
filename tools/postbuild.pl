@@ -80,7 +80,10 @@ $chunks{$H{dnm}}=[moniker($EN?'Page Down':'Seite runter',0xff),2];
 $chunks{$H{cl}}=[base(68,sibling=>[$H{bar}|1,SAME_BLOCK],moniker=>$H{clm},states=>0xc080).pack('vvv',0,0,0),3];
 $chunks{$H{clm}}=[moniker($EN?'Close':"Schlie\xa7en",0xff),2];
 # view: grows with the window (hints 0x4015/0x4014 expand to the parent)
-{ my $v=$chunks{$view_h}[0]; set16(\$v,0x36,10000); set16(\$v,0x38,10000); set16(\$v,0x18,$vh); $chunks{$view_h}[0]=$v; }
+# start size of the view (the window wraps it, see the primary hint below):
+# 480 x 360 - the tool bar and the input row fit; it grows with the window
+my ($start_w,$start_h)=(480,360);
+{ my $v=$chunks{$view_h}[0]; set16(\$v,0x32,$start_w); set16(\$v,0x34,$start_h); set16(\$v,0x36,10000); set16(\$v,0x38,10000); set16(\$v,0x18,$vh); $chunks{$view_h}[0]=$v; }
 $chunks{$vh}=[pack('v4',0x4015,4,0x4014,4),2];
 # ---- dialog "Info ueber Translator" (BeispielApp 2.4); D_DLG in the app = 0x6e ----
 my %C; $c=$H{clm}+2;
@@ -96,7 +99,7 @@ $chunks{$C{bar_h}}=[pack('vv',0x4042,4),2];
 $chunks{$C{ok}}=[base(68,sibling=>[$C{bar}|1,SAME_BLOCK],moniker=>$C{ok_m},accel=>0x0f1b,hints=>$C{ok_h},states=>0xc080).pack('vvv',0,0x1000,0x0c04),7];
 $chunks{$C{ok_m}}=[moniker('OK',0xfe),2];   # 0xFE = cancel moniker: ESC triggers the button
 $chunks{$C{ok_h}}=[pack('vv',0x4003,4),2];
-# window size at the start: fitting the content (the view's 560 x 420), not the
+# window size at the start: fitting the content (the view's 480 x 360), not the
 # whole screen - window hint 0x4041 with 7,2 like in the Rechner and Schnecke
 my $primary_hints=$C{ok_h}+2;
 { my $p=$chunks{$primary_h}[0]; set16(\$p,0x18,$primary_hints); $chunks{$primary_h}[0]=$p; }
