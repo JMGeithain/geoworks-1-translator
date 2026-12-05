@@ -15,7 +15,8 @@ wie GeoLosung.
   Artikel und „to" dürfen fehlen
 - Tab wechselt die Richtung, ein Klick auf einen Treffer schlägt die
   Übersetzung rückwärts nach
-- Treffer in die Zwischenablage, echtes Hilfefenster, Info
+- Treffer in die Zwischenablage, echtes Hilfefenster, Info-Fenster wie unter
+  FreeGEOS (zentriert, JME-Logo, schließen mit OK, Enter oder Esc – nach der BeispielApp 2.4)
 
 ## Installation
 
@@ -58,10 +59,12 @@ Beide Ausgaben entstehen aus demselben Quelltext; für die englische setzt
 | `app/foldtab.inc` | Umlaut-/Kleinschreibungstabelle (aus `tools/gen_foldtab.py`) |
 | `app/g1clip.inc` | Text in die Zwischenablage (aus GeoLosung) |
 | `tools/help_de.txt`, `tools/help_en.txt` | Hilfetext deutsch / englisch |
-| `tools/postbuild.pl` | Menüs „Datei“ und „Hilfe“, Hilfefenster, Symbol |
+| `tools/postbuild.pl` | Menüs „Datei“ und „Hilfe“, Hilfefenster, Info-Fenster, Symbol |
+| `app/logo.inc`, `app/berkwidth.inc` | JME-Logo und Berkeley-Breiten für das Info-Fenster (aus der BeispielApp, `tools/logo/`) |
 | `icon/make_icon.py` | Symbol: deutsche und britische Flagge |
 | `test/t_vergleich.py` | 78 Suchen im Emulator gegen die Python-Suche |
-| `test/t_bedienung.py` | Tippen, Klicks, Blättern, Kopieren, Info |
+| `test/t_bedienung.py` | Tippen, Klicks, Blättern, Kopieren |
+| `test/t_info.py` | Info-Fenster öffnen, zeichnen, schließen |
 
 Lizenz: MIT (Programm), GPL 2+ (Wörterbuchdaten).
 

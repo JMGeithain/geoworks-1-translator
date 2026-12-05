@@ -3,13 +3,17 @@
 #  * menus "Datei" and "Hilfe" (GenInteraction + GenTriggers) in the
 #    interface block (res 3), built like the menus of the Notizblock
 #  * application icon (moniker list + six bitmap resources), like Schnecke
-# usage: postbuild.pl in.geo out.geo icon_dir width height [de|en]
+#  * dialog "Info ueber Translator" like the BeispielApp 2.4: GenSummons with
+#    a GenView of fixed size (the process draws name, version, logo, text)
+#    and a reply bar with OK (state 0x80 closes, message 0x0C04; moniker
+#    byte 0xFE = cancel button, so ESC triggers it; accelerator 0x0F1B)
+# usage: postbuild.pl in.geo out.geo icon_dir width height [de|en] [info_w info_h]
 use strict; use warnings;
 use lib (($ENV{SDK} || "../pcgeos-1-sdk-v2") . "/tools/lib");
 use PCGEOS::Geos1::Format qw(from_bytes);
 use PCGEOS::Geos1::Writer qw(build_geode);
 use PCGEOS::Ensemble12::Objects qw(object_block text_moniker SAME_BLOCK);
-my ($in,$out,$dir,$w,$h,$lang)=@ARGV; die "usage\n" unless $h; $lang||='de'; my $EN=$lang eq 'en';
+my ($in,$out,$dir,$w,$h,$lang,$iw,$ih)=@ARGV; die "usage\n" unless $h; $lang||='de'; my $EN=$lang eq 'en'; $iw||=260; $ih||=258;
 sub slurp {open my $f,'<:raw',$_[0] or die "$_[0]: $!"; local $/; <$f>}
 sub set16 {my ($r,$at,$v)=@_; substr($$r,$at,2)=pack('v',$v)}
 sub base {my ($ord,%o)=@_; pack('v14',0x3000,$ord,0,8,0,0,@{$o{sibling}//[0,0]},@{$o{child}//[0,0]},$o{moniker}//0,$o{accel}//0,$o{hints}//0,$o{states}//0xc000)}
@@ -27,8 +31,8 @@ my $title=$g->{long_name}; my $token=pack('H*',substr($g->{token_hex},0,8));
 my ($primary_h,$title_h,$view_h,$app_h)=(0x24,0x26,0x28,0x24);
 my $primary=base(88,sibling=>[$app_h|1,0x1004],child=>[$view_h,SAME_BLOCK],moniker=>$title_h)."\0" x 5;
 set16(\$primary,0x1c,0x22); set16(\$primary,0x1e,0x80);
-my $mkview=sub {my $sib=shift; my $v=base(75,sibling=>$sib); $v.="\0" x (71-length($v));
-  my %f=(0x20=>1,0x24=>1,0x2a=>15,0x2e=>0x8000,0x32=>$w,0x34=>$h,0x36=>$w,0x38=>$h,0x3a=>10,0x3c=>10,0x3e=>20,0x40=>15,0x44=>0x1000);
+my $mkview=sub {my ($sib,$vw,$vh)=@_; $vw//=$w; $vh//=$h; my $v=base(75,sibling=>$sib); $v.="\0" x (71-length($v));
+  my %f=(0x20=>1,0x24=>1,0x2a=>15,0x2e=>0x8000,0x32=>$vw,0x34=>$vh,0x36=>$vw,0x38=>$vh,0x3a=>10,0x3c=>10,0x3e=>20,0x40=>15,0x44=>0x1000);
   set16(\$v,$_,$f{$_}) for keys %f; substr($v,0x46,1)=pack('C',1); $v};
 my $check=object_block(3,{$primary_h=>[$primary,3],$title_h=>[text_moniker($title),2],$view_h=>[$mkview->([$primary_h|1,SAME_BLOCK]),7]},6);
 die "interface block differs from the SDK build - layout assumption broken\n" unless $check eq $res[3]{data};
@@ -39,8 +43,8 @@ die "interface block differs from the SDK build - layout assumption broken\n" un
 # GEOS 1 character set: 0xC8 = guillemet
 my %chunks=($primary_h=>[$primary,3],$title_h=>[text_moniker($title),2]);
 my ($fm,$fm_m,$fm_hints)=(0x2a,0x2c,0x2e);
-my @items=$EN ? (["English \xc8 German",0x0c01],["German \xc8 English",0x0c00],['Copy results',0x0c05],['Info',0x0c03])
-             : (["Deutsch \xc8 Englisch",0x0c00],["Englisch \xc8 Deutsch",0x0c01],['Treffer kopieren',0x0c05],['Info',0x0c03]);
+my @items=$EN ? (["English \xc8 German",0x0c01],["German \xc8 English",0x0c00],['Copy results',0x0c05],["About $title",0x0c03])
+             : (["Deutsch \xc8 Englisch",0x0c00],["Englisch \xc8 Deutsch",0x0c01],['Treffer kopieren',0x0c05],["Info \x9fber $title",0x0c03]);
 my $hm=0x30+4*@items; my ($hm_m,$hm_hints,$ht,$ht_m)=($hm+2,$hm+4,$hm+6,$hm+8);
 $chunks{$view_h}=[$mkview->([$fm,SAME_BLOCK]),7];
 $chunks{$fm}=[base(80,sibling=>[$hm,SAME_BLOCK],child=>[0x30,SAME_BLOCK],hints=>$fm_hints).pack('C',2),3];
@@ -51,7 +55,7 @@ for my $i (0..$#items) {
   $chunks{$th}=[base(68,sibling=>$sib,moniker=>$mh,states=>0xc004).pack('vvv',0,0x1000,$msg),7];   # output = own process
   $chunks{$mh}=[moniker($label,0),2];
 }
-$chunks{$hm}=[base(80,sibling=>[$primary_h|1,SAME_BLOCK],child=>[$ht,SAME_BLOCK],moniker=>$hm_m,hints=>$hm_hints).pack('C',2),3];
+$chunks{$hm}=[base(80,sibling=>[0x6c,SAME_BLOCK],child=>[$ht,SAME_BLOCK],moniker=>$hm_m,hints=>$hm_hints).pack('C',2),3];
 $chunks{$hm_m}=[moniker($EN?'Help':'Hilfe',0),2]; $chunks{$hm_hints}=[pack('vv',0x4005,4),2];
 # "Hilfe zu Translator": a dialog in the menu (opens by itself), built like
 # the help of GeoZeit and "Nacht der Amateure": GenTextDisplay with formatted
@@ -78,7 +82,21 @@ $chunks{$H{clm}}=[moniker($EN?'Close':"Schlie\xa7en",0xff),2];
 # view: grows with the window (hints 0x4015/0x4014 expand to the parent)
 { my $v=$chunks{$view_h}[0]; set16(\$v,0x36,10000); set16(\$v,0x38,10000); set16(\$v,0x18,$vh); $chunks{$view_h}[0]=$v; }
 $chunks{$vh}=[pack('v4',0x4015,4,0x4014,4),2];
-my $count=($H{clm}+2-0x20)/2; $count++ if $count%2;
+# ---- dialog "Info ueber Translator" (BeispielApp 2.4); D_DLG in the app = 0x6e ----
+my %C; $c=$H{clm}+2;
+for my $k (qw(grp dlg dlg_m dlg_h iview bar bar_h ok ok_m ok_h)) { $C{$k}=$c; $c+=2; }
+die "info dialog must be chunk 0x6e (D_DLG in app/translat.nasm)\n" unless $C{grp}==0x6c && $C{dlg}==0x6e;
+$chunks{$C{grp}}=[base(80,sibling=>[$primary_h|1,SAME_BLOCK],child=>[$C{dlg},SAME_BLOCK]).pack('C',0x0c),3];
+$chunks{$C{dlg}}=[base(84,sibling=>[$C{grp}|1,SAME_BLOCK],child=>[$C{iview},SAME_BLOCK],moniker=>$C{dlg_m},hints=>$C{dlg_h}).pack('C12',0x62,(0)x10,0x80),3];
+$chunks{$C{dlg_m}}=[moniker($EN?"About $title":"Info \x9fber $title",0xff),2];
+$chunks{$C{dlg_h}}=[pack('v4',0x401d,4,0x402a,4),2];
+$chunks{$C{iview}}=[$mkview->([$C{bar},SAME_BLOCK],$iw,$ih),7];
+$chunks{$C{bar}}=[base(80,sibling=>[$C{dlg}|1,SAME_BLOCK],child=>[$C{ok},SAME_BLOCK],hints=>$C{bar_h}).pack('C',0x02),3];
+$chunks{$C{bar_h}}=[pack('vv',0x4042,4),2];
+$chunks{$C{ok}}=[base(68,sibling=>[$C{bar}|1,SAME_BLOCK],moniker=>$C{ok_m},accel=>0x0f1b,hints=>$C{ok_h},states=>0xc080).pack('vvv',0,0x1000,0x0c04),7];
+$chunks{$C{ok_m}}=[moniker('OK',0xfe),2];   # 0xFE = cancel moniker: ESC triggers the button
+$chunks{$C{ok_h}}=[pack('vv',0x4003,4),2];
+my $count=($C{ok_h}+2-0x20)/2; $count++ if $count%2;
 $res[3]{data}=object_block(3,\%chunks,$count);
 my @menu_items=(@items,1);
 

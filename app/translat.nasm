@@ -23,7 +23,8 @@
 ;   GrCreateState 211, GrDestroyState 212, GrApplyTranslation 310,
 ;   GrDrawText 330, GrFillRect 336, GrSetAreaColor 355, GrSetTextColor 359,
 ;   GrSetTextStyle 362, GrSetFont 366, GrGetWinBounds 440,
-;   GrBeginUpdate 446, GrEndUpdate 447, ObjCallSuperNoLock 489.
+;   GrBeginUpdate 446, GrEndUpdate 447, ObjCallSuperNoLock 489;
+;   info dialog: GeodeGetResourceHandle 150, ObjMessage 169, GrDrawBitmap 326.
 %include "ensemble12.inc"
 %define PROCESS_CLASS 0x40
 
@@ -43,7 +44,8 @@
 %define V_RESEND  0xB8      ; end of the results in the work block
 %define V_NP      0xBA      ; pages of the current direction
 %define V_QLEN    0xBC      ; length of the folded query
-%define V_MODE    0xC0      ; 0 search, 2 info
+%define V_INFO    0xBE      ; 1 = info dialog open
+%define V_MODE    0xC0      ; 0 search (the info page became a dialog)
 %define V_SCR     0xC2      ; results scrolled up by n pixels
 %define V_STATE   0xC4      ; 0 ok, 1 no TRANSLAT.DAT, 2 not a Translator file
 %define V_CONTH   0xC6      ; height of the results at the last paint
@@ -71,6 +73,7 @@
 %define V_TMP     0xF2
 %define V_TMP2    0xF4
 %define V_RLEN    0xF6      ; length of the text read
+%define V_WTAB    0xF8      ; info dialog: Berkeley width table of the font size
 %define V_STYLE   0xFE      ; text style of the current font (0x20 bold)
 
 ; ---- work block ----
@@ -105,6 +108,13 @@
 %define FIELD_W   220
 %define FONT_ID   0x1200    ; URW Sans
 
+; info dialog (built like the BeispielApp 2.4): must match tools/postbuild.pl
+%define UI_RES    3         ; interface block
+%define D_DLG     0x6e      ; GenSummons "Info ueber Translator"
+%define INFO_W    260       ; drawing area in the dialog
+%define INFO_H    258
+%define BERK_ID   0x0202    ; Berkeley
+
 ; colours (true colour with 64K drivers, rounded with 16 colours)
 %define C_BG      10,42,92
 %define C_HEAD    133,183,235
@@ -136,6 +146,7 @@ G1_METHOD 0x0c00, menu_de_en
 G1_METHOD 0x0c01, menu_en_de
 G1_METHOD 0x0c03, menu_info
 G1_METHOD 0x0c05, menu_copy
+G1_METHOD 0x0c04, info_ok
 
 ; ======================================================================
 ; lifecycle
@@ -160,12 +171,23 @@ meta_attach:
  retf
 
 view_closed:
+ cmp bp,[V_WIN]                   ; BP = the closed window
+ jne .other
  mov word [V_WIN],0
+.other:
  mov di,PROCESS_CLASS
  KCALL 489
  retf
 
 view_exposed:
+ cmp word [V_INFO],0              ; info dialog open and not the main view?
+ je .main
+ cmp word [V_WIN],0
+ je .main
+ cmp cx,[V_WIN]
+ je .main
+ jmp info_exposed
+.main:
  mov [V_WIN],cx
  push cx
  cmp word [V_INIT],0
@@ -245,6 +267,7 @@ get_bounds:
 
 startup:
  mov word [V_INIT],1
+ mov word [V_INFO],0
  mov word [V_MODE],0
 %ifdef ENGLISH
  mov word [V_DIR],1                ; English > German first
@@ -1010,13 +1033,7 @@ paint:
  mov ax,TOP+10
  sub ax,[V_SCR]
  mov [V_CY],ax
- cmp word [V_MODE],2
- jae .page
  call paint_results
- jmp .h
-.page:
- call paint_page
-.h:
  mov ax,[V_CY]
  add ax,[V_SCR]
  sub ax,TOP
@@ -1280,93 +1297,6 @@ s_en: db 'Englisch:',0
 s_hits: db ' Treffer',0
 %endif
 
-; info page: size byte, colour byte, text, NUL ... 0
-paint_page:
- mov si,t_info
-.go:
- mov al,[cs:si]
- or al,al
- jz .done
- xor ah,ah
- mov bl,[cs:si+1]
- add si,2
- push si
- push ax
- cmp bl,1
- je .hd
- pop ax
- call white_font
- jmp .t
-.hd:
- pop ax
- call head_font
-.t:
- pop si
- push si
- call draw_cs
- add word [V_CY],6
- pop si
-.skip:
- cmp byte [cs:si],0
- je .nx
- inc si
- jmp .skip
-.nx:
- inc si
- jmp .go
-.done:
- ; source of the open dictionary
- cmp word [V_STATE],0
- jne .r
- mov ax,11
- call note_font
- push di
- mov es,[V_BSEG]
- mov di,K_MSG
- mov si,s_stand
- call copy_cs
- mov si,K_HDR+64
- mov cx,63
-.src:
- mov al,[es:si]
- or al,al
- jz .se
- mov [es:di],al
- inc si
- inc di
- loop .src
-.se:
- mov byte [es:di],0
- pop di
- call draw_msg
-.r:
- ret
-%ifdef ENGLISH
-s_stand: db 'Open dictionary: ',0
-%else
-s_stand: db 'Ge',0x9a,'ffnetes W',0x9a,'rterbuch: ',0
-%endif
-
-%ifdef ENGLISH
-t_info:
- db 20,1,'Translator',0
- db 12,2,'Version 1.0.1 for GeoWorks Ensemble 1.2',0
- db 12,2,'A classic English ',0xc8,' German and German ',0xc8,' English dictionary, without any Internet.',0
- db 12,2,'Dictionary: Ding / BEOLINGUS, ',0xa9,' Frank Richter, TU Chemnitz, dict.tu-chemnitz.de. Free software under the GNU General Public License (version 2 or later).',0
- db 12,2,'The file TRANSLAT.DAT is made with the converter from de-en.txt.',0
- db 11,2,'Written with the pcgeos-1-sdk-v2 (NASM). A key or a click returns to the search.',0
- db 0
-%else
-t_info:
- db 20,1,'Translator',0
- db 12,2,'Version 1.0.1 f',0x9f,'r GeoWorks Ensemble 1.2',0
- db 12,2,'Ein klassisches W',0x9a,'rterbuch Deutsch ',0xc8,' Englisch und Englisch ',0xc8,' Deutsch, ganz ohne Internet.',0
- db 12,2,'W',0x9a,'rterbuch: Ding / BEOLINGUS, ',0xa9,' Frank Richter, TU Chemnitz, dict.tu-chemnitz.de. Freie Software unter der GNU General Public License (Version 2 oder sp',0x8a,'ter).',0
- db 12,2,'Die Datei TRANSLAT.DAT entsteht mit dem Umwandler aus de-en.txt.',0
- db 11,2,'Geschrieben mit dem pcgeos-1-sdk-v2 (NASM). Eine Taste oder ein Klick f',0x9f,'hrt zur',0x9f,'ck zur Suche.',0
- db 0
-%endif
-
 ; ======================================================================
 ; tool bar with own buttons
 ; ======================================================================
@@ -1562,10 +1492,12 @@ kbd_char:
  jne .i2
  jmp .pass
 .i2:
- cmp word [V_MODE],2
- jb .search
- mov word [V_MODE],0              ; info: any key returns
- jmp .redraw
+ cmp word [V_INFO],0              ; ESC closes an open info dialog
+ je .search
+ cmp cl,0x1b
+ jne .search
+ call close_info
+ jmp .done
 .search:
  cmp ch,0xff
  je .ctrl
@@ -1690,11 +1622,6 @@ mouse_select:
 .m2:
  sub cx,[V_OX]                    ; document -> window coordinates
  sub dx,[V_OY]
- cmp word [V_MODE],2
- jb .notpage
- mov word [V_MODE],0              ; info: a click returns
- jmp .redraw
-.notpage:
  cmp dx,BAR_H
  jge .below
  xor si,si
@@ -1723,9 +1650,8 @@ mouse_select:
  je .down
  cmp si,4
  je .copy
- mov word [V_MODE],2              ; Info
- mov word [V_SCR],0
- jmp .redraw
+ call open_info                   ; Info
+ jmp .done
 .toggle:
  xor word [V_DIR],1
  call do_search
@@ -1873,13 +1799,251 @@ set_dir:
  retf
 
 menu_info:
- cmp word [V_BSEG],0
- je .r
- mov word [V_MODE],2
- mov word [V_SCR],0
- call repaint
-.r:
+ call open_info
  retf
+
+; ======================================================================
+; info dialog (pattern: BeispielApp 2.4, "Info ueber ..." like FreeGEOS)
+; A GenSummons with a small GenView of fixed size; the process draws name,
+; version, logo, copyright and the dictionary lines itself, each line
+; centred with the Berkeley widths. Closing: OK (state 0x80 closes it,
+; message 0x0C04 reports it), Enter, or ESC (OK moniker byte 0xFE).
+; ======================================================================
+open_info:
+ mov word [V_INFO],1
+ mov ax,0x4197                    ; MSG_GEN_INTERACTION_INITIATE
+ jmp ui_dlg
+close_info:
+ mov word [V_INFO],0
+ mov ax,0x419a                    ; MSG_GEN_INTERACTION_DISMISS
+ui_dlg:
+ push bx
+ push di
+ push ax
+ mov bx,UI_RES
+ KCALL 150                        ; GeodeGetResourceHandle
+ pop ax
+ mov si,D_DLG
+ mov di,0x80c0
+ KCALL 169                        ; ObjMessage (call)
+ pop di
+ pop bx
+ ret
+
+; OK in the info dialog (it closes itself)
+info_ok:
+ mov word [V_INFO],0
+ retf
+
+; CX = window of the info view (the main view's sizes stay as they were)
+info_exposed:
+ push word [V_FW]
+ push word [V_FH]
+ push word [V_OX]
+ push word [V_OY]
+ push cx
+ mov di,cx
+ KCALL 211                        ; GrCreateState
+ KCALL 446                        ; GrBeginUpdate
+ call get_bounds
+ pop cx
+ cmp word [V_FW],INFO_W+8
+ ja .big
+ cmp word [V_FH],INFO_H+8
+ ja .big
+ call paint_info
+ pop word [V_OY]
+ pop word [V_OX]
+ pop word [V_FH]
+ pop word [V_FW]
+ jmp .end
+.big:                             ; too big: a new main window after all
+ add sp,8
+ mov [V_WIN],cx
+ call paint
+.end:
+ KCALL 447                        ; GrEndUpdate
+ KCALL 212                        ; GrDestroyState
+ retf
+
+paint_info:
+ mov al,7                         ; dialog grey (Motif)
+ call set_area
+ xor ax,ax
+ xor bx,bx
+ mov cx,[V_FW]
+ mov dx,[V_FH]
+ call fill
+ xor ax,ax                        ; black
+ call set_tcol
+ mov ax,14
+ call berk_font
+ mov si,s_iname
+ mov bx,6
+ call center_cs
+ mov ax,12
+ call berk_font
+ mov si,s_iver
+ mov bx,28
+ call center_cs
+ ; logo 72x72 in the middle
+ mov ax,[V_FW]
+ sub ax,72
+ sar ax,1
+ mov bx,52
+ push di
+ push ds
+ push cs
+ pop ds
+ mov si,logo_bmp
+ xor dx,dx                        ; no callback
+ xor cx,cx
+ KCALL 326                        ; GrDrawBitmap
+ pop ds
+ pop di
+ mov si,s_icopy
+ mov bx,132
+ call center_cs
+ mov si,s_iauth
+ mov bx,150
+ call center_cs
+ ; the dictionary
+ mov ax,10
+ call berk_font
+ mov si,s_idesc
+ mov bx,180
+ call center_cs
+ mov si,s_idict
+ mov bx,195
+ call center_cs
+ mov si,s_irich
+ mov bx,210
+ call center_cs
+ mov si,s_igpl
+ mov bx,225
+ call center_cs
+ ; source of the open TRANSLAT.DAT (or: missing)
+ mov si,s_inofile
+ cmp word [V_STATE],0
+ jne .cs
+ cmp word [V_BSEG],0
+ je .cs
+ push di
+ mov es,[V_BSEG]
+ mov di,K_MSG
+ mov si,s_istand
+ call copy_cs
+ mov si,K_HDR+64
+ mov cx,40
+.src:
+ mov al,[es:si]
+ or al,al
+ jz .se
+ mov [es:di],al
+ inc si
+ inc di
+ loop .src
+.se:
+ mov byte [es:di],0
+ pop di
+ mov si,K_MSG
+ mov bx,240
+ jmp center_es
+.cs:
+ mov bx,240
+ jmp center_cs
+
+; AX = size (9, 10, 12, 14, 18): Berkeley, plain
+berk_font:
+ push di
+ mov bx,bw9
+ cmp ax,10
+ jb .t
+ mov bx,bw10
+ cmp ax,12
+ jb .t
+ mov bx,bw12
+ cmp ax,14
+ jb .t
+ mov bx,bw14
+ cmp ax,18
+ jb .t
+ mov bx,bw18
+.t:
+ mov [V_WTAB],bx
+ mov dx,ax
+ mov cx,BERK_ID
+ xor ah,ah
+ KCALL 366                        ; GrSetFont
+ pop di
+ push di
+ xor al,al
+ mov ah,0xff
+ KCALL 362                        ; GrSetTextStyle: all styles off
+ pop di
+ ret
+
+; CS:SI NUL terminated, centred in line BX
+center_cs:
+ push cs
+ pop es
+; ES:SI NUL terminated, centred in line BX
+center_es:
+ push bx
+ xor dx,dx                        ; width in pixels
+ push si
+.w:
+ mov al,[es:si]
+ or al,al
+ jz .e
+ inc si
+ sub al,0x20
+ jb .w
+ xor ah,ah
+ mov bx,ax
+ add bx,[V_WTAB]
+ mov al,[cs:bx]
+ add dx,ax
+ jmp .w
+.e:
+ pop si
+ pop bx
+ mov ax,[V_FW]
+ sub ax,dx
+ sar ax,1
+ jns .x
+ xor ax,ax
+.x:
+ push di
+ push si
+ push ds
+ push es
+ pop ds
+ xor cx,cx
+ KCALL 330                        ; GrDrawText
+ pop ds
+ pop si
+ pop di
+ ret
+
+s_iname: db 'Translator',0
+s_iver:  db 'Version 1.1',0
+s_icopy: db '2026 ',0xA9,' by M',0x9A,'llerjaner',0
+s_iauth: db 'Johannes M',0x9A,'ller, Syhra',0
+s_irich: db 0xA9,' Frank Richter, TU Chemnitz',0
+%ifdef ENGLISH
+s_idesc: db 'English ',0xD0,' German dictionary',0
+s_idict: db 'Dictionary: Ding / BEOLINGUS',0
+s_igpl:  db 'GNU GPL version 2 or later',0
+s_istand: db 'Data: ',0
+s_inofile: db 'TRANSLAT.DAT is missing',0
+%else
+s_idesc: db 'W',0x9A,'rterbuch Deutsch ',0xD0,' Englisch',0
+s_idict: db 'W',0x9A,'rterbuch: Ding / BEOLINGUS',0
+s_igpl:  db 'GNU GPL Version 2 oder sp',0x8A,'ter',0
+s_istand: db 'Datenstand: ',0
+s_inofile: db 'TRANSLAT.DAT fehlt',0
+%endif
 
 menu_copy:
  cmp word [V_BSEG],0
@@ -1981,6 +2145,8 @@ put_num:
  ret
 
 %include "foldtab.inc"
+%include "berkwidth.inc"
+%include "logo.inc"
 
 ; widths of URW Sans bold (= Helvetica-Bold) in 1/1000 em, GEOS character set
 wtab:

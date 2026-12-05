@@ -51,7 +51,7 @@ def kernel(n, lib=False):
     if not lib and n == 211:                     # GrCreateState: DI = new gstate
         state['gs'] = 0x6600 + (state.get('gsn', 0) % 16); state['gsn'] = state.get('gsn', 0) + 1
         w(UC_X86_REG_DI, state['gs']); return
-    if not lib and n in (212, 310, 330, 336, 355, 359, 362, 366, 440, 446, 447):
+    if not lib and n in (212, 310, 326, 330, 336, 355, 359, 362, 366, 440, 446, 447):
         assert di == state.get('gs'), 'kernel %d: DI=%04x ist nicht der GState %04x' % (n, di, state.get('gs', 0))
         if n == 212: state['gs'] = None
     if lib:
@@ -122,6 +122,12 @@ def kernel(n, lib=False):
     elif n == 362: state['style'] = ax & 0xff
     elif n == 366:
         state['size'] = dx; w(UC_X86_REG_ES, 0x7777)
+    elif n == 150:                               # GeodeGetResourceHandle
+        w(UC_X86_REG_BX, 0x3330 + bx)
+    elif n == 169:                               # ObjMessage
+        log.append(('msg', ax, bx, si, di))
+    elif n == 326:                               # GrDrawBitmap
+        log.append(('bitmap', ax, bx, '%04x:%04x' % (ds, si)))
     elif n == 440:
         x0, y0, x1, y1 = state['win']
         w(UC_X86_REG_AX, x0); w(UC_X86_REG_BX, y0); w(UC_X86_REG_CX, x1); w(UC_X86_REG_DX, y1)

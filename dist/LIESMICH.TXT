@@ -1,6 +1,6 @@
 TRANSLATOR - Woerterbuch Deutsch-Englisch fuer GeoWorks 1 (Ensemble 1.2 / 1.28)
 ================================================================================
-Version 1.0.1
+Version 1.1
 
 DATEIEN
   TRANSLAT.GEO       das Programm (Name "Translator", Symbol: zwei Flaggen)
@@ -24,8 +24,10 @@ BEDIENUNG
   Pfeil hoch/runter, Bild auf/ab, Knoepfe Hoch/Runter    blaettern
   Knoepfe oben           Richtung, Loeschen, Hoch, Runter, Kopieren, Info
   Menue Datei            Deutsch > Englisch, Englisch > Deutsch,
-                         Treffer kopieren, Info, Verlassen
+                         Treffer kopieren, Info ueber Translator, Verlassen
   Menue Hilfe            Hilfe zu Translator
+  Info-Fenster           Name, Version, Logo, Woerterbuch und Datenstand;
+                         schliessen mit OK, Enter oder Esc
 
   Umlaute: Haeuser, Haeuser (mit Umlaut) und Hauser finden dasselbe. Artikel und "to"
   darf man weglassen (go findet "to go").

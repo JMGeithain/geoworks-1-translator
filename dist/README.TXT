@@ -1,6 +1,6 @@
 TRANSLATOR - English-German dictionary for GeoWorks 1 (Ensemble 1.2 / 1.28)
 ===========================================================================
-Version 1.0 (English edition)
+Version 1.1 (English edition)
 
 FILES
   TRANSLEN.GEO       the program (name "Translator", icon: two flags)
@@ -24,8 +24,10 @@ USE
   Arrow up/down, Page Up/Down, buttons Up/Down     scroll
   Buttons at the top     direction, Clear, Up, Down, Copy, Info
   File menu              English > German, German > English,
-                         Copy results, Info, Exit
+                         Copy results, About Translator, Exit
   Help menu              Translator Help
+  About window           name, version, logo, dictionary and data date;
+                         close with OK, Enter or Esc
 
   German umlauts: Haeuser, Hauser and the umlaut spelling find the same.
   "to" and articles may be left out (go finds "to go").
