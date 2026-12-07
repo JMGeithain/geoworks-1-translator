@@ -105,8 +105,10 @@
 %define PAD       14        ; text margin
 %define INDENT    18        ; translation below the head word
 %define FX        (PAD+70)  ; input field
-%define FIELD_W   220
-%define FONT_ID   0x1200    ; URW Sans
+%define FIELD_W   290       ; 30 characters + cursor in Bison 14 (9 px)
+%define FONT_ID   0x1200    ; URW Sans (tool bar)
+%define BISON_ID  0x0A00    ; Bison, system font (input row, results, hints)
+%define ST_BISON  0x80      ; style flag in V_STYLE: Bison instead of URW Sans
 
 ; info dialog (built like the BeispielApp 2.4): must match tools/postbuild.pl
 %define UI_RES    3         ; interface block
@@ -765,7 +767,8 @@ fill:                             ; AX,BX,CX,DX = left,top,right,bottom
  KCALL 336                        ; GrFillRect
  pop di
  ret
-; AX = size, BL = style bits (0x20 bold)
+; AX = size, BL = style bits (0x20 bold, ST_BISON = Bison instead of URW Sans;
+; Bison has bitmaps in 9, 12 and 14 point only)
 set_font:
  push di
  push bx
@@ -773,12 +776,17 @@ set_font:
  mov [V_STYLE],bl
  mov dx,ax
  mov cx,FONT_ID
+ test bl,ST_BISON
+ jz .f
+ mov cx,BISON_ID
+.f:
  xor ah,ah
  KCALL 366                        ; GrSetFont
  pop bx
  pop di
  push di
  mov al,bl
+ and al,0x7f
  mov ah,0xff
  KCALL 362                        ; GrSetTextStyle
  pop di
@@ -892,6 +900,32 @@ draw_wrapped:
 char_units:
  push bx
  xor ah,ah
+ test byte [V_STYLE],ST_BISON
+ jz .urw
+ ; Bison: pixel widths of the bitmap size * 1000
+ sub al,0x20
+ jb .zero
+ mov bx,ax
+ add bx,bisw9
+ cmp word [V_SIZE],12
+ jb .bw
+ add bx,bisw12-bisw9
+ cmp word [V_SIZE],14
+ jb .bw
+ add bx,bisw14-bisw12
+.bw:
+ mov al,[cs:bx]
+ xor ah,ah
+ mov bx,1000
+ mul bx
+ pop bx
+ ret
+.zero:
+ xor ax,ax
+ xor dx,dx
+ pop bx
+ ret
+.urw:
  mov bx,ax
  shl bx,1
  test byte [V_STYLE],0x20
@@ -1009,8 +1043,8 @@ note_font:
  push ax
  TEXT_RGB C_NOTE
  pop ax
-plain_font:
- mov bl,0
+plain_font:                       ; Bison in 9, 12 or 14 point
+ mov bl,ST_BISON
  jmp set_font
 
 ; ======================================================================
@@ -1047,7 +1081,7 @@ paint:
 paint_results:
  cmp word [V_STATE],0
  je .file
- mov ax,16
+ mov ax,14
  call head_font
  mov si,s_nofile0
  cmp word [V_STATE],1
@@ -1068,7 +1102,7 @@ paint_results:
  cmp word [V_QLEN],0
  jne .query
  ; nothing typed yet: how it works
- mov ax,16
+ mov ax,14
  call head_font
  mov si,s_intro0
  call draw_cs
@@ -1170,7 +1204,7 @@ paint_results:
  mov [es:K_RY+bx],ax
  cmp word [V_MORE],0
  je .r
- mov ax,11
+ mov ax,12
  call note_font
  mov si,s_more
  call draw_cs
@@ -1243,7 +1277,7 @@ field_row:
  xor ax,ax
  call set_tcol
  mov ax,14
- mov bl,0
+ mov bl,ST_BISON
  call set_font
  push di
  mov es,[V_BSEG]
@@ -1266,7 +1300,7 @@ field_row:
  jne .r
  cmp word [V_QLEN],0
  je .r
- mov ax,11
+ mov ax,12
  call note_font
  push di
  mov es,[V_BSEG]
@@ -2027,7 +2061,7 @@ center_es:
  ret
 
 s_iname: db 'Translator',0
-s_iver:  db 'Version 1.1',0
+s_iver:  db 'Version 1.2',0
 s_icopy: db '2026 ',0xA9,' by M',0x9A,'llerjaner',0
 s_iauth: db 'Johannes M',0x9A,'ller, Syhra',0
 s_irich: db 0xA9,' Frank Richter, TU Chemnitz',0
@@ -2146,6 +2180,7 @@ put_num:
 
 %include "foldtab.inc"
 %include "berkwidth.inc"
+%include "bisonwidth.inc"
 %include "logo.inc"
 
 ; widths of URW Sans bold (= Helvetica-Bold) in 1/1000 em, GEOS character set

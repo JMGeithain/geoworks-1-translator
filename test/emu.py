@@ -115,13 +115,13 @@ def kernel(n, lib=False):
         else:
             t = bytes(mu.mem_read(lin(ds, si), cx))
         log.append(('text', ax if ax < 0x8000 else ax - 0x10000, bx if bx < 0x8000 else bx - 0x10000,
-                    state['size'], state['style'], state['tcol'], t.decode('mac_roman')))
+                    state['size'], state['style'], state['tcol'], t.decode('mac_roman'), state.get('font')))
         w(UC_X86_REG_ES, 0x7777)                 # pretend the kernel trashes ES
     elif n == 359:
         state['tcol'] = (ax & 0xff, bx & 0xff, bx >> 8) if (ax >> 8) == 0x80 else ax & 0xff
     elif n == 362: state['style'] = ax & 0xff
     elif n == 366:
-        state['size'] = dx; w(UC_X86_REG_ES, 0x7777)
+        state['size'] = dx; state['font'] = cx; w(UC_X86_REG_ES, 0x7777)
     elif n == 150:                               # GeodeGetResourceHandle
         w(UC_X86_REG_BX, 0x3330 + bx)
     elif n == 169:                               # ObjMessage

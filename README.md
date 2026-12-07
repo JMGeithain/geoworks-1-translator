@@ -60,11 +60,13 @@ Beide Ausgaben entstehen aus demselben Quelltext; für die englische setzt
 | `app/g1clip.inc` | Text in die Zwischenablage (aus GeoLosung) |
 | `tools/help_de.txt`, `tools/help_en.txt` | Hilfetext deutsch / englisch |
 | `tools/postbuild.pl` | Menüs „Datei“ und „Hilfe“, Hilfefenster, Info-Fenster, Symbol |
+| `app/bisonwidth.inc` | Zeichenbreiten der Systemschrift Bison (9/12/14 pt) für Eingabezeile, Treffer und Hinweise (aus `tools/gen_bison.py`) |
 | `app/logo.inc`, `app/berkwidth.inc` | JME-Logo und Berkeley-Breiten für das Info-Fenster (aus der BeispielApp, `tools/logo/`) |
 | `icon/make_icon.py` | Symbol: deutsche und britische Flagge |
 | `test/t_vergleich.py` | 78 Suchen im Emulator gegen die Python-Suche |
 | `test/t_bedienung.py` | Tippen, Klicks, Blättern, Kopieren |
 | `test/t_info.py` | Info-Fenster öffnen, zeichnen, schließen |
+| `test/t_bison.py` | Bison: alle Zeilen passen in die Breite, Eingabefeld groß genug |
 
 Lizenz: MIT (Programm), GPL 2+ (Wörterbuchdaten).
 

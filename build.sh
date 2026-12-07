@@ -20,7 +20,7 @@ perl tools/postbuild.pl "$SDK/build/translat/translat.geo" out/TRANSLAT.GEO icon
 # english: app-en is generated from app (same source, ENGLISH defined)
 rm -rf app-en
 mkdir app-en
-cp app/foldtab.inc app/g1clip.inc app/berkwidth.inc app/logo.inc app-en/
+cp app/foldtab.inc app/g1clip.inc app/berkwidth.inc app/bisonwidth.inc app/logo.inc app-en/
 { echo '%define ENGLISH 1'; cat app/translat.nasm; } > app-en/translen.nasm
 sed -e 's/"name": "translat"/"name": "translen"/' -e 's/"token": "TRNS"/"token": "TRNE"/' \
     -e 's/"path": "translat.nasm"/"path": "translen.nasm"/' app/project.json > app-en/project.json
