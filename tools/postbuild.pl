@@ -77,8 +77,10 @@ $chunks{$H{up}}=[base(68,sibling=>[$H{dn},SAME_BLOCK],moniker=>$H{upm}).pack('vv
 $chunks{$H{upm}}=[moniker($EN?'Page Up':'Seite hoch',0xff),2];
 $chunks{$H{dn}}=[base(68,sibling=>[$H{cl},SAME_BLOCK],moniker=>$H{dnm}).pack('vvv',$H{text},SAME_BLOCK,0x226c),3];
 $chunks{$H{dnm}}=[moniker($EN?'Page Down':'Seite runter',0xff),2];
-$chunks{$H{cl}}=[base(68,sibling=>[$H{bar}|1,SAME_BLOCK],moniker=>$H{clm},states=>0xc080).pack('vvv',0,0,0),3];
-$chunks{$H{clm}}=[moniker($EN?'Close':"Schlie\xa7en",0xff),2];
+# ESC closes the help window (as in Net 1.3): moniker byte 0xFE marks the
+# cancel button, plus the ESC accelerator 0x0F1B
+$chunks{$H{cl}}=[base(68,sibling=>[$H{bar}|1,SAME_BLOCK],moniker=>$H{clm},accel=>0x0f1b,states=>0xc080).pack('vvv',0,0,0),3];
+$chunks{$H{clm}}=[moniker($EN?'Close':"Schlie\xa7en",0xfe),2];
 # view: grows with the window (hints 0x4015/0x4014 expand to the parent)
 # start size of the view (the window wraps it, see the primary hint below):
 # 480 x 360 - the tool bar and the input row fit; it grows with the window
