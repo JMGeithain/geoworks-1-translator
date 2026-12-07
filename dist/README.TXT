@@ -1,6 +1,6 @@
 TRANSLATOR - English-German dictionary for GeoWorks 1 (Ensemble 1.2 / 1.28)
 ===========================================================================
-Version 1.3 (English edition)
+Version 1.4 (English edition)
 
 FILES
   TRANSLEN.GEO       the program (name "Translator", icon: two flags)
@@ -21,7 +21,8 @@ USE
   Backspace / Esc        delete a character / everything
   Tab                    direction English>German / German>English
   Click on a result      its translation in the other direction
-  Arrow up/down, Page Up/Down, buttons Up/Down     scroll
+  Scroll bar, mouse wheel, arrow up/down, Page Up/Down,
+  buttons Up/Down        scroll
   Tool bar               EN > DE, DE > EN, Clear, Up, Down, Copy, Info
                          (real GeoWorks buttons)
   File menu              English > German, German > English,

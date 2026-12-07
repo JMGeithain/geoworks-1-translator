@@ -46,7 +46,7 @@
 %define V_QLEN    0xBC      ; length of the folded query
 %define V_INFO    0xBE      ; 1 = info dialog open
 %define V_MODE    0xC0      ; 0 search (the info page became a dialog)
-%define V_SCR     0xC2      ; results scrolled up by n pixels
+%define V_SCR     0xC2      ; results scrolled up by n pixels (= the view's own scroll position)
 %define V_STATE   0xC4      ; 0 ok, 1 no TRANSLAT.DAT, 2 not a Translator file
 %define V_CONTH   0xC6      ; height of the results at the last paint
 %define V_ELEN    0xC8      ; number of typed characters
@@ -97,7 +97,12 @@
 %define TXT_SZ    1024
 %define K_RES     6048      ; results: head TAB translation NUL ...
 %define RES_SZ    20000
+%define K_DOCW    (K_RES+RES_SZ)   ; document size last told to the view
+%define K_DOCH    (K_RES+RES_SZ+2)
+%define K_TOP0    (K_RES+RES_SZ+4) ; 1 = new results: show from the top until
+                                   ;     the view has scrolled back there
 %define K_SIZE    (K_RES+RES_SZ+16)
+%define VIEW_CHUNK 0x28            ; the GenView (tools/postbuild.pl)
 
 %define BAR_H     0         ; the tool bar is a real GEOS one above the view
 %define FIELD_H   34        ; input row below the tool bar
@@ -256,6 +261,22 @@ get_bounds:
  inc dx
  mov [V_FW],cx
  mov [V_FH],dx
+ ; the view scrolls itself (scroll bar, mouse wheel, arrow and page keys):
+ ; its visible corner is the scroll position of the results
+ mov ax,[V_OY]
+ cmp word [V_BSEG],0
+ je .s
+ mov es,[V_BSEG]
+ cmp byte [es:K_TOP0],0
+ je .s
+ or ax,ax
+ jz .top
+ xor ax,ax                        ; new results: from the top already
+ jmp .s
+.top:
+ mov byte [es:K_TOP0],0           ; the view has arrived at the top
+.s:
+ mov [V_SCR],ax
  ret
 
 startup:
@@ -491,6 +512,7 @@ do_search:
  jne .blk
  ret
 .blk:
+ call view_to_top
  mov es,[V_BSEG]
  mov byte [es:K_COPIED],0
  call fold_query
@@ -1063,6 +1085,7 @@ paint:
  add ax,[V_SCR]
  sub ax,TOP
  mov [V_CONTH],ax
+ call doc_size
  call field_row
 .bar:
  ret
@@ -1455,26 +1478,11 @@ kbd_char:
 .again:
  call do_search
  jmp .redraw
-.up:
- mov ax,-30
- jmp .scroll
-.down:
- mov ax,30
- jmp .scroll
+.up:                              ; arrows and page keys: the view
+.down:                            ; scrolls itself (as in the PDF-Betrachter)
 .pgup:
- mov ax,[V_FH]
- sub ax,TOP+30
- neg ax
- jmp .scroll
 .pgdn:
- mov ax,[V_FH]
- sub ax,TOP+30
-.scroll:
- add ax,[V_SCR]
- call clamp_scr
- cmp ax,[V_SCR]
- je .done
- mov [V_SCR],ax
+ jmp .pass
 .redraw:
  call repaint
 .done:
@@ -1484,38 +1492,63 @@ kbd_char:
  KCALL 489
  retf
 
-; AX = wanted scroll -> AX clamped to 0 .. text height - visible height
-clamp_scr:
- mov bx,[V_CONTH]
- add bx,PAD
- mov cx,[V_FH]
- sub cx,TOP
- sub bx,cx
- jg .m
- xor bx,bx
-.m:
- cmp ax,bx
- jle .l
- mov ax,bx
-.l:
- or ax,ax
- jge .r
- xor ax,ax
+; document size for the view's scroll bar: results plus input row, at least
+; the window; told to the view only when it changed (0x421F, CX x DX, as in
+; the PDF-Betrachter)
+doc_size:
+ mov dx,[V_CONTH]
+ add dx,TOP+PAD
+ cmp dx,[V_FH]
+ jae .h
+ mov dx,[V_FH]
+.h:
+ mov cx,[V_FW]
+ mov es,[V_BSEG]
+ cmp cx,[es:K_DOCW]
+ jne .send
+ cmp dx,[es:K_DOCH]
+ je .r
+.send:
+ mov [es:K_DOCW],cx
+ mov [es:K_DOCH],dx
+ call view_docsize
 .r:
  ret
 
-; scroll by a page: AX = +1 down, -1 up
-page_scroll:
- mov bx,[V_FH]
- sub bx,TOP+30
- cmp ax,0
- jge .d
- neg bx
-.d:
- mov ax,bx
- add ax,[V_SCR]
- call clamp_scr
- mov [V_SCR],ax
+; new results: the view back to the top (a document of height 1 first,
+; the real size follows with the next paint)
+view_to_top:
+ mov es,[V_BSEG]
+ mov byte [es:K_TOP0],1
+ mov cx,[V_FW]
+ mov dx,1
+ mov [es:K_DOCW],cx
+ mov [es:K_DOCH],dx
+ call view_docsize
+ mov es,[V_BSEG]
+ ret
+
+; CX x DX -> document size of the view (queued message)
+view_docsize:
+ push bx
+ push si
+ push di
+ push bp
+ push cx
+ push dx
+ mov bx,UI_RES
+ KCALL 150                        ; GeodeGetResourceHandle
+ pop dx
+ pop cx
+ mov si,VIEW_CHUNK
+ xor bp,bp
+ mov ax,0x421f
+ xor di,di                        ; send
+ KCALL 169                        ; ObjMessage
+ pop bp
+ pop di
+ pop si
+ pop bx
  ret
 
 mouse_select:
@@ -1670,16 +1703,19 @@ menu_clear:
 .r:
  retf
 menu_up:
- mov ax,-1
+ mov cx,0xff96                    ; page up
  jmp menu_scroll
 menu_down:
- mov ax,1
+ mov cx,0xff97                    ; page down
 menu_scroll:
- cmp word [V_BSEG],0
- je .r
- call page_scroll
- call repaint
-.r:
+ ; as if the key had been pressed: passed on, the view scrolls itself
+ push ds
+ pop es
+ mov ax,0x007b                    ; MSG_META_KBD_CHAR
+ xor dx,dx
+ xor bp,bp
+ mov di,PROCESS_CLASS
+ KCALL 489                        ; ObjCallSuperNoLock
  retf
 
 ; ======================================================================
@@ -1907,7 +1943,7 @@ center_es:
  ret
 
 s_iname: db 'Translator',0
-s_iver:  db 'Version 1.3',0
+s_iver:  db 'Version 1.4',0
 s_icopy: db '2026 ',0xA9,' by M',0x9A,'llerjaner',0
 s_iauth: db 'Johannes M',0x9A,'ller, Syhra',0
 s_irich: db 0xA9,' Frank Richter, TU Chemnitz',0

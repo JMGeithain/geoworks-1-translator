@@ -104,7 +104,8 @@ def kernel(n, lib=False):
             setcf(True); w(UC_X86_REG_CX, len(chunk))
     elif n == 60:                                # FilePos BX, CX:DX
         files[bx][1] = (cx << 16) | dx
-    elif n in (73, 74, 76, 212, 310, 316, 336, 346, 355, 446, 447, 489): pass
+    elif n == 489: log.append(('super', ax, cx))
+    elif n in (73, 74, 76, 212, 310, 316, 336, 346, 355, 446, 447): pass
     elif n == 95:
         assert (ax >> 8) == 0x2a
         y, m, d = state['today']

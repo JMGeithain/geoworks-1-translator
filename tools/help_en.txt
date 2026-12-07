@@ -34,8 +34,8 @@ B [coll.] colloquial, [Br.] [Am.] British, American; [ugs.] is German colloquial
 B Round brackets hold explanations, square brackets the subject area.
 
 H SCROLLING AND COPYING
-B Buttons Up and Down or Page Up and Page Down: by pages; arrow keys up and down: a
-C little at a time.
+B The scroll bar on the right, the mouse wheel, the buttons Up and Down or Page Up
+C and Page Down: by pages; arrow keys up and down: a little at a time.
 B The button Copy or File / Copy results puts all results shown on the clipboard as text,
 C one line per result: headword, tab, translation.
 

@@ -35,8 +35,8 @@ B [ugs.] umgangssprachlich, [geh.] gehoben, [Br.] [Am.] britisch, amerikanisch
 B In runden Klammern stehen Erklärungen, in eckigen das Fachgebiet.
 
 H BLÄTTERN UND KOPIEREN
-B Knöpfe Hoch und Runter oder Bild auf und Bild ab: seitenweise, Pfeiltasten hoch und
-C runter: zeilenweise.
+B Die Bildlaufleiste rechts, das Mausrad, die Knöpfe Hoch und Runter oder Bild auf
+C und Bild ab: seitenweise; Pfeiltasten hoch und runter: zeilenweise.
 B Der Knopf Kopieren oder Datei / Treffer kopieren legt alle gezeigten Treffer als Text in
 C die Zwischenablage, je Treffer eine Zeile: Stichwort, Tabulator, Übersetzung.
 

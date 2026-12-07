@@ -85,7 +85,11 @@ $chunks{$H{clm}}=[moniker($EN?'Close':"Schlie\xa7en",0xfe),2];
 # start size of the view (the window wraps it, see the primary hint below):
 # 480 x 360 - the tool bar and the input row fit; it grows with the window
 my ($start_w,$start_h)=(480,360);
-{ my $v=$chunks{$view_h}[0]; set16(\$v,0x32,$start_w); set16(\$v,0x34,$start_h); set16(\$v,0x36,10000); set16(\$v,0x38,10000); set16(\$v,0x18,$vh); $chunks{$view_h}[0]=$v; }
+# scroll bar on the right only: vertical attributes 0x80 = scrollable (byte 0x31;
+# GeoDraw has 0x80 in both bytes, horizontal and vertical); the process tells
+# the view the document size (0x421F), scroll step 17 = one line of Bison 12
+{ my $v=$chunks{$view_h}[0]; set16(\$v,0x32,$start_w); set16(\$v,0x34,$start_h); set16(\$v,0x36,10000); set16(\$v,0x38,10000); set16(\$v,0x18,$vh);
+  set16(\$v,0x30,0x8000); set16(\$v,0x3a,17); set16(\$v,0x3c,17); $chunks{$view_h}[0]=$v; }
 $chunks{$vh}=[pack('v4',0x4015,4,0x4014,4),2];
 # ---- dialog "Info ueber Translator" (BeispielApp 2.4); D_DLG in the app = 0x6e ----
 my %C; $c=$H{clm}+2;
