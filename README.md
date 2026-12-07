@@ -15,6 +15,7 @@ wie GeoLosung.
   Artikel und „to" dürfen fehlen
 - Tab wechselt die Richtung, ein Klick auf einen Treffer schlägt die
   Übersetzung rückwärts nach
+- echte GeoWorks-Knopfleiste (GenTrigger: DE » EN, EN » DE, Löschen, Hoch, Runter, Kopieren, Info)
 - Treffer in die Zwischenablage, echtes Hilfefenster, Info-Fenster wie unter
   FreeGEOS (zentriert, JME-Logo, schließen mit OK, Enter oder Esc – nach der BeispielApp 2.4)
 
@@ -59,7 +60,7 @@ Beide Ausgaben entstehen aus demselben Quelltext; für die englische setzt
 | `app/foldtab.inc` | Umlaut-/Kleinschreibungstabelle (aus `tools/gen_foldtab.py`) |
 | `app/g1clip.inc` | Text in die Zwischenablage (aus GeoLosung) |
 | `tools/help_de.txt`, `tools/help_en.txt` | Hilfetext deutsch / englisch |
-| `tools/postbuild.pl` | Menüs „Datei“ und „Hilfe“, Hilfefenster, Info-Fenster, Symbol |
+| `tools/postbuild.pl` | Menüs „Datei“ und „Hilfe“, Knopfleiste, Hilfefenster, Info-Fenster, Symbol |
 | `app/bisonwidth.inc` | Zeichenbreiten der Systemschrift Bison (9/12/14 pt) für Eingabezeile, Treffer und Hinweise (aus `tools/gen_bison.py`) |
 | `app/logo.inc`, `app/berkwidth.inc` | JME-Logo und Berkeley-Breiten für das Info-Fenster (aus der BeispielApp, `tools/logo/`) |
 | `icon/make_icon.py` | Symbol: deutsche und britische Flagge |

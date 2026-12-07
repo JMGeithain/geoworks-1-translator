@@ -15,12 +15,12 @@ C begin with the typed word are shown, the shortest first.
 B Upper and lower case do not matter. German umlauts may be typed, left out or
 C written as ae, oe, ue: Hauser, Häuser and Haeuser find the same.
 B "to" and articles may be left out: go also finds "to go".
-B Backspace deletes a character, Esc or Clear the whole entry.
+B Backspace deletes a character, Esc or the button Clear the whole entry.
 B At most 60 results are shown. If there are more, "60+ found" appears next to
 C the entry field; a longer word narrows them down.
 
 H DIRECTION
-B The button at the top left, the Tab key or the File menu switches between
+B The buttons EN » DE and DE » EN, the Tab key or the File menu switch between
 C English » German and German » English.
 B A click on a result looks its translation up in the other direction – handy
 C for checking the meaning.
@@ -34,9 +34,9 @@ B [coll.] colloquial, [Br.] [Am.] British, American; [ugs.] is German colloquial
 B Round brackets hold explanations, square brackets the subject area.
 
 H SCROLLING AND COPYING
-B Up and Down or Page Up and Page Down: by pages; arrow keys up and down: a
+B Buttons Up and Down or Page Up and Page Down: by pages; arrow keys up and down: a
 C little at a time.
-B Copy or File / Copy results puts all results shown on the clipboard as text,
+B The button Copy or File / Copy results puts all results shown on the clipboard as text,
 C one line per result: headword, tab, translation.
 
 H THE DICTIONARY

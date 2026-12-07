@@ -89,7 +89,7 @@
 %define K_MSG     4384      ; generated text (256)
 %define K_POX     4640      ; view origin at the last full paint
 %define K_POY     4642
-%define K_COPIED  4644      ; 1 = "kopiert" shown in the tool bar
+%define K_COPIED  4644      ; 1 = "kopiert" shown in the input row
 %define K_RY      4648      ; window y of each result at the last paint
 %define MAXRES    60
 %define K_OFFS    4776      ; text offset (dword) of each result
@@ -99,7 +99,7 @@
 %define RES_SZ    20000
 %define K_SIZE    (K_RES+RES_SZ+16)
 
-%define BAR_H     24        ; tool bar
+%define BAR_H     0         ; the tool bar is a real GEOS one above the view
 %define FIELD_H   34        ; input row below the tool bar
 %define TOP       (BAR_H+FIELD_H)
 %define PAD       14        ; text margin
@@ -137,9 +137,9 @@
  call text_rgb
 %endmacro
 
-G1_METHOD 0x0a01, app_open
+; MSG_META_ATTACH and the application open message are left to the process
+; class (their handlers only called the superclass): room for the buttons
 G1_METHOD 0x0a03, app_close
-G1_METHOD 0x0004, meta_attach
 G1_METHOD 0x0057, view_closed
 G1_METHOD 0x0049, view_exposed
 G1_METHOD 0x007b, kbd_char
@@ -149,27 +149,18 @@ G1_METHOD 0x0c01, menu_en_de
 G1_METHOD 0x0c03, menu_info
 G1_METHOD 0x0c05, menu_copy
 G1_METHOD 0x0c04, info_ok
+G1_METHOD 0x0c06, menu_clear      ; real GEOS buttons (GenTrigger, tools/postbuild.pl)
+G1_METHOD 0x0c07, menu_up
+G1_METHOD 0x0c08, menu_down
 
 ; ======================================================================
 ; lifecycle
 ; ======================================================================
-app_open:
- push es
- pop ds
- mov di,PROCESS_CLASS
- KCALL 489                        ; ObjCallSuperNoLock
- retf
-
 app_close:
  push es
  pop ds
  call shutdown
  xor cx,cx
- retf
-
-meta_attach:
- mov di,PROCESS_CLASS
- KCALL 489
  retf
 
 view_closed:
@@ -1074,7 +1065,6 @@ paint:
  mov [V_CONTH],ax
  call field_row
 .bar:
- call tool_bar
  ret
 
 ; the results (or a hint)
@@ -1218,7 +1208,7 @@ s_nofile1: db 'Translator needs the file TRANSLAT.DAT. Please copy it to the fol
 s_nofile2: db 'The file is made on the PC with the converter from the free Ding dictionary (de-en.txt, TU Chemnitz).',0
 s_intro0: db 'Welcome to Translator',0
 s_intro1: db 'Just type a word ',0xd0,' the results appear at once. German umlauts may be typed or left out: hauser also finds H',0x8a,'user.',0
-s_intro2: db 'Tab or the button at the top left switches between English ',0xc8,' German and German ',0xc8,' English. Esc clears the entry.',0
+s_intro2: db 'Tab or the buttons EN ',0xc8,' DE and DE ',0xc8,' EN switch between English ',0xc8,' German and German ',0xc8,' English. Esc clears the entry.',0
 s_intro3: db 'A click on a result looks its translation up in the other direction.',0
 s_none: db 'No results',0
 s_none2: db 'No entry begins with this word. Maybe the other direction is meant (Tab)?',0
@@ -1230,7 +1220,7 @@ s_nofile1: db 'Translator braucht die Datei TRANSLAT.DAT. Bitte in den Ordner DO
 s_nofile2: db 'Die Datei entsteht auf dem PC mit dem Umwandler aus dem freien W',0x9a,'rterbuch Ding (de-en.txt, TU Chemnitz).',0
 s_intro0: db 'Willkommen bei Translator',0
 s_intro1: db 'Einfach ein Wort eintippen ',0xd0,' die Treffer erscheinen sofort. Umlaute kann man eingeben oder weglassen: hauser findet auch H',0x8a,'user.',0
-s_intro2: db 'Tab oder der Knopf links oben wechselt zwischen Deutsch ',0xc8,' Englisch und Englisch ',0xc8,' Deutsch. Esc l',0x9a,'scht die Eingabe.',0
+s_intro2: db 'Tab oder die Kn',0x9a,'pfe DE ',0xc8,' EN und EN ',0xc8,' DE wechseln zwischen Deutsch ',0xc8,' Englisch und Englisch ',0xc8,' Deutsch. Esc l',0x9a,'scht die Eingabe.',0
 s_intro3: db 'Ein Klick auf einen Treffer schl',0x8a,'gt seine ',0x86,'bersetzung in der anderen Richtung nach.',0
 s_none: db 'Keine Treffer',0
 s_none2: db 'Kein Eintrag beginnt mit diesem Suchwort. Vielleicht ist die andere Richtung gemeint (Tab)?',0
@@ -1305,6 +1295,12 @@ field_row:
  push di
  mov es,[V_BSEG]
  mov di,K_MSG
+ cmp byte [es:K_COPIED],0
+ je .count
+ mov si,s_copied                  ; just copied: say so instead of the number
+ call copy_cs
+ jmp .nm2
+.count:
  mov ax,[V_NRES]
  call put_num
  cmp word [V_MORE],0
@@ -1314,6 +1310,7 @@ field_row:
 .nm:
  mov si,s_hits
  call copy_cs
+.nm2:
  mov byte [es:di],0
  pop di
  mov ax,FX+FIELD_W+12
@@ -1331,135 +1328,11 @@ s_en: db 'Englisch:',0
 s_hits: db ' Treffer',0
 %endif
 
-; ======================================================================
-; tool bar with own buttons
-; ======================================================================
-NBTN equ 6
-btn_x:   dw 6, 132, 198, 252, 314, 384
-btn_w:   dw 122, 62, 50, 58, 66, 40
-btn_lbl: dw s_b0, s_b1, s_b2, s_b3, s_b4, s_b5
 %ifdef ENGLISH
-s_b0:  db 'German ',0xc8,' English',0
-s_b0e: db 'English ',0xc8,' German',0
-s_b1:  db 'Clear',0
-s_b2:  db 'Up',0
-s_b3:  db 'Down',0
-s_b4:  db 'Copy',0
-s_b5:  db 'Info',0
 s_copied: db 'copied',0
 %else
-s_b0:  db 'Deutsch ',0xc8,' Englisch',0
-s_b0e: db 'Englisch ',0xc8,' Deutsch',0
-s_b1:  db 'L',0x9a,'schen',0
-s_b2:  db 'Hoch',0
-s_b3:  db 'Runter',0
-s_b4:  db 'Kopieren',0
-s_b5:  db 'Info',0
 s_copied: db 'kopiert',0
 %endif
-
-; label of button SI -> CS:SI
-btn_label:
- mov bx,si
- shl bx,1
- mov si,[cs:btn_lbl+bx]
- or bx,bx
- jnz .r
- cmp word [V_DIR],0
- je .r
- mov si,s_b0e
-.r:
- ret
-
-tool_bar:
- mov al,7
- call set_area
- xor ax,ax
- xor bx,bx
- mov cx,[V_FW]
- mov dx,BAR_H
- call fill
- mov ax,10
- mov bl,0
- call set_font
- xor si,si
-.b:
- cmp si,NBTN
- jae .d
- mov bx,si
- shl bx,1
- mov ax,[cs:btn_x+bx]
- mov [B_L],ax
- add ax,[cs:btn_w+bx]
- mov [B_R],ax
- mov word [B_T],3
- mov word [B_B],BAR_H-3
- mov byte [B_SUNK],0
- push si
- call bevel
- pop si
- xor ax,ax
- call set_tcol
- ; centre the label: (button width - text width) / 2
- push si
- call btn_label
- push si
- xor cx,cx
- mov [V_ACCL],cx
- mov [V_ACCH],cx
-.len:
- mov al,[cs:si]
- or al,al
- jz .lend
- call char_units
- add [V_ACCL],ax
- adc [V_ACCH],dx
- inc si
- jmp .len
-.lend:
- pop si                           ; label
- pop bx                           ; button number
- push bx
- shl bx,1
- mov ax,[V_ACCL]
- mov dx,[V_ACCH]
- mov cx,1000
- div cx
- mov dx,[cs:btn_w+bx]
- sub dx,ax
- sar dx,1
- jns .pos
- xor dx,dx
-.pos:
- mov ax,[cs:btn_x+bx]
- add ax,dx
- push ds
- push cs
- pop ds
- mov bx,6
- call text_ds
- pop ds
- pop si
- inc si
- jmp .b
-.d:
- cmp word [V_BSEG],0
- je .r
- mov es,[V_BSEG]
- cmp byte [es:K_COPIED],0
- je .r
- xor ax,ax
- call set_tcol
- mov ax,432
- mov bx,6
- push ds
- push cs
- pop ds
- mov si,s_copied
- call text_ds
- pop ds
-.r:
- ret
 
 ; Motif style 3D box [B_L],[B_T],[B_R],[B_B] (right/bottom exclusive)
 bevel:
@@ -1656,55 +1529,6 @@ mouse_select:
 .m2:
  sub cx,[V_OX]                    ; document -> window coordinates
  sub dx,[V_OY]
- cmp dx,BAR_H
- jge .below
- xor si,si
-.btn:
- cmp si,NBTN
- jae .done
- mov bx,si
- shl bx,1
- mov ax,[cs:btn_x+bx]
- cmp cx,ax
- jl .nb
- add ax,[cs:btn_w+bx]
- cmp cx,ax
- jl .hit
-.nb:
- inc si
- jmp .btn
-.hit:
- cmp si,0
- je .toggle
- cmp si,1
- je .clear
- cmp si,2
- je .up
- cmp si,3
- je .down
- cmp si,4
- je .copy
- call open_info                   ; Info
- jmp .done
-.toggle:
- xor word [V_DIR],1
- call do_search
- jmp .redraw
-.clear:
- mov word [V_ELEN],0
- call do_search
- jmp .redraw
-.up:
- mov ax,-1
- call page_scroll
- jmp .redraw
-.down:
- mov ax,1
- call page_scroll
- jmp .redraw
-.copy:
- call copy_results
- jmp .redraw
 .below:
  cmp dx,TOP
  jl .done
@@ -1834,6 +1658,28 @@ set_dir:
 
 menu_info:
  call open_info
+ retf
+
+; the buttons Loeschen, Hoch, Runter
+menu_clear:
+ cmp word [V_BSEG],0
+ je .r
+ mov word [V_ELEN],0
+ call do_search
+ call repaint
+.r:
+ retf
+menu_up:
+ mov ax,-1
+ jmp menu_scroll
+menu_down:
+ mov ax,1
+menu_scroll:
+ cmp word [V_BSEG],0
+ je .r
+ call page_scroll
+ call repaint
+.r:
  retf
 
 ; ======================================================================
@@ -2061,7 +1907,7 @@ center_es:
  ret
 
 s_iname: db 'Translator',0
-s_iver:  db 'Version 1.2',0
+s_iver:  db 'Version 1.3',0
 s_icopy: db '2026 ',0xA9,' by M',0x9A,'llerjaner',0
 s_iauth: db 'Johannes M',0x9A,'ller, Syhra',0
 s_irich: db 0xA9,' Frank Richter, TU Chemnitz',0

@@ -5,7 +5,7 @@ def texts(): return [(e[1], e[2], e[3], e[6]) for e in emu.log if e[0] == 'text'
 emu.call(0x0049, cx=0x500); emu.log.clear()
 emu.type_text('Haus'); emu.log.clear()
 fw, fh = emu.dg(0xA8), emu.dg(0xAA)
-emu.call(0x00c3, cx=395, dx=10)                       # Info button
+emu.call(0x0c03)                                      # Info button (GenTrigger)
 print('Knopf Info:', [e for e in emu.log if e[0] == 'msg'], 'V_INFO', emu.dg(0xBE)); emu.log.clear()
 main = emu.state['win']; emu.state['win'] = (0, 0, 259, 257)
 emu.call(0x0049, cx=0x600)                            # the info view

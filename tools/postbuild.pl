@@ -55,7 +55,7 @@ for my $i (0..$#items) {
   $chunks{$th}=[base(68,sibling=>$sib,moniker=>$mh,states=>0xc004).pack('vvv',0,0x1000,$msg),7];   # output = own process
   $chunks{$mh}=[moniker($label,0),2];
 }
-$chunks{$hm}=[base(80,sibling=>[0x6c,SAME_BLOCK],child=>[$ht,SAME_BLOCK],moniker=>$hm_m,hints=>$hm_hints).pack('C',2),3];
+$chunks{$hm}=[base(80,sibling=>[0x82,SAME_BLOCK],child=>[$ht,SAME_BLOCK],moniker=>$hm_m,hints=>$hm_hints).pack('C',2),3];
 $chunks{$hm_m}=[moniker($EN?'Help':'Hilfe',0),2]; $chunks{$hm_hints}=[pack('vv',0x4005,4),2];
 # "Hilfe zu Translator": a dialog in the menu (opens by itself), built like
 # the help of GeoZeit and "Nacht der Amateure": GenTextDisplay with formatted
@@ -106,7 +106,25 @@ $chunks{$C{ok_h}}=[pack('vv',0x4003,4),2];
 my $primary_hints=$C{ok_h}+2;
 { my $p=$chunks{$primary_h}[0]; set16(\$p,0x18,$primary_hints); $chunks{$primary_h}[0]=$p; }
 $chunks{$primary_hints}=[pack('v2',0x4041,8).pack('v2',7,2),2];
-my $count=($primary_hints+2-0x20)/2; $count++ if $count%2;
+# ---- a real GEOS tool bar (GenInteraction with GenTriggers, as in GeoZeit and
+# Net) between the menus and the info group; the triggers send their message
+# to the own process like the menu items. Short labels: the window stays
+# 480 points wide ----
+my ($tb,$tb_hints)=($primary_hints+2,$primary_hints+4);
+die "tool bar must start at chunk 0x82 (help menu sibling)\n" unless $tb==0x82;
+my @tools=$EN ? (["EN \xc8 DE",0x0c01],["DE \xc8 EN",0x0c00],['Clear',0x0c06],['Up',0x0c07],['Down',0x0c08],['Copy',0x0c05],['Info',0x0c03])
+             : (["DE \xc8 EN",0x0c00],["EN \xc8 DE",0x0c01],["L\x9aschen",0x0c06],['Hoch',0x0c07],['Runter',0x0c08],['Kopieren',0x0c05],['Info',0x0c03]);
+my $t0=$tb_hints+2;
+$chunks{$tb}=[base(80,sibling=>[0x6c,SAME_BLOCK],child=>[$t0,SAME_BLOCK],hints=>$tb_hints).pack('C',2),3];
+$chunks{$tb_hints}=[pack('vv',0x402b,4),2];
+for my $i (0..$#tools) {
+  my ($label,$msg)=@{$tools[$i]}; my $th=$t0+4*$i; my $mh=$th+2;
+  my $sib=$i<$#tools ? [$th+4,SAME_BLOCK] : [$tb|1,SAME_BLOCK];
+  $chunks{$th}=[base(68,sibling=>$sib,moniker=>$mh,states=>0xc004).pack('vvv',0,0x1000,$msg),7];   # output = own process
+  $chunks{$mh}=[moniker($label,0xff),2];
+}
+my $last=$t0+4*$#tools+2;
+my $count=($last+2-0x20)/2; $count++ if $count%2;
 $res[3]{data}=object_block(3,\%chunks,$count);
 my @menu_items=(@items,1);
 

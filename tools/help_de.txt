@@ -16,13 +16,13 @@ C alle Einträge, die mit dem Suchwort beginnen, die kürzesten zuerst.
 B Groß- und Kleinschreibung spielt keine Rolle. Umlaute kann man eingeben,
 C weglassen oder umschreiben: Hauser, Häuser und Haeuser finden dasselbe.
 B Artikel und „to“ darf man weglassen: go findet auch „to go“, Haus auch „das Haus“.
-B Rücktaste löscht ein Zeichen, Esc oder Löschen die ganze Eingabe.
+B Rücktaste löscht ein Zeichen, Esc oder der Knopf Löschen die ganze Eingabe.
 B Es werden höchstens 60 Treffer gezeigt. Gibt es mehr, steht „60+ Treffer“ neben
 C dem Eingabefeld; ein längeres Suchwort grenzt sie ein.
 
 H RICHTUNG
-B Der Knopf links oben, die Tabulatortaste oder das Menü Datei wechselt zwischen
-C Deutsch » Englisch und Englisch » Deutsch.
+B Die Knöpfe DE » EN und EN » DE, die Tabulatortaste oder das Menü Datei
+C wechseln zwischen Deutsch » Englisch und Englisch » Deutsch.
 B Ein Klick auf einen Treffer schlägt seine Übersetzung in der anderen Richtung
 C nach – praktisch, um die Bedeutung zu prüfen.
 
@@ -35,9 +35,9 @@ B [ugs.] umgangssprachlich, [geh.] gehoben, [Br.] [Am.] britisch, amerikanisch
 B In runden Klammern stehen Erklärungen, in eckigen das Fachgebiet.
 
 H BLÄTTERN UND KOPIEREN
-B Hoch und Runter oder Bild auf und Bild ab: seitenweise, Pfeiltasten hoch und
+B Knöpfe Hoch und Runter oder Bild auf und Bild ab: seitenweise, Pfeiltasten hoch und
 C runter: zeilenweise.
-B Kopieren oder Datei / Treffer kopieren legt alle gezeigten Treffer als Text in
+B Der Knopf Kopieren oder Datei / Treffer kopieren legt alle gezeigten Treffer als Text in
 C die Zwischenablage, je Treffer eine Zeile: Stichwort, Tabulator, Übersetzung.
 
 H DAS WÖRTERBUCH
