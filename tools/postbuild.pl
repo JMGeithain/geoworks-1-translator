@@ -116,8 +116,8 @@ $chunks{$primary_hints}=[pack('v2',0x4041,8).pack('v2',7,2),2];
 # 480 points wide ----
 my ($tb,$tb_hints)=($primary_hints+2,$primary_hints+4);
 die "tool bar must start at chunk 0x82 (help menu sibling)\n" unless $tb==0x82;
-my @tools=$EN ? (["EN \xc8 DE",0x0c01],["DE \xc8 EN",0x0c00],['Clear',0x0c06],['Up',0x0c07],['Down',0x0c08],['Copy',0x0c05],['Info',0x0c03])
-             : (["DE \xc8 EN",0x0c00],["EN \xc8 DE",0x0c01],["L\x9aschen",0x0c06],['Hoch',0x0c07],['Runter',0x0c08],['Kopieren',0x0c05],['Info',0x0c03]);
+my @tools=$EN ? (["EN \xc8 DE",0x0c01],["DE \xc8 EN",0x0c00],['Clear',0x0c06],['Copy',0x0c05],['Info',0x0c03])
+             : (["DE \xc8 EN",0x0c00],["EN \xc8 DE",0x0c01],["L\x9aschen",0x0c06],['Kopieren',0x0c05],['Info',0x0c03]);
 my $t0=$tb_hints+2;
 $chunks{$tb}=[base(80,sibling=>[0x6c,SAME_BLOCK],child=>[$t0,SAME_BLOCK],hints=>$tb_hints).pack('C',2),3];
 $chunks{$tb_hints}=[pack('vv',0x402b,4),2];

@@ -16,7 +16,7 @@ wie GeoLosung.
 - Tab wechselt die Richtung, ein Klick auf einen Treffer schlägt die
   Übersetzung rückwärts nach
 - Bildlaufleiste rechts (die Ansicht scrollt selbst, auch Mausrad und Bild auf/ab)
-- echte GeoWorks-Knopfleiste (GenTrigger: DE » EN, EN » DE, Löschen, Hoch, Runter, Kopieren, Info)
+- echte GeoWorks-Knopfleiste (GenTrigger: DE » EN, EN » DE, Löschen, Kopieren, Info)
 - Treffer in die Zwischenablage, echtes Hilfefenster, Info-Fenster wie unter
   FreeGEOS (zentriert, JME-Logo, schließen mit OK, Enter oder Esc – nach der BeispielApp 2.4)
 
@@ -68,7 +68,7 @@ Beide Ausgaben entstehen aus demselben Quelltext; für die englische setzt
 | `test/t_vergleich.py` | 78 Suchen im Emulator gegen die Python-Suche |
 | `test/t_bedienung.py` | Tippen, Klicks, Blättern, Kopieren |
 | `test/t_info.py` | Info-Fenster öffnen, zeichnen, schließen |
-| `test/t_scroll.py` | Bildlaufleiste: Dokumentgröße, Verschieben, neue Treffer von oben, Knöpfe Hoch/Runter |
+| `test/t_scroll.py` | Bildlaufleiste: Dokumentgröße, Verschieben, neue Treffer von oben, Bild auf/ab |
 | `test/t_bison.py` | Bison: alle Zeilen passen in die Breite, Eingabefeld groß genug |
 
 Lizenz: MIT (Programm), GPL 2+ (Wörterbuchdaten).

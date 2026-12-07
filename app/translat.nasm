@@ -154,9 +154,7 @@ G1_METHOD 0x0c01, menu_en_de
 G1_METHOD 0x0c03, menu_info
 G1_METHOD 0x0c05, menu_copy
 G1_METHOD 0x0c04, info_ok
-G1_METHOD 0x0c06, menu_clear      ; real GEOS buttons (GenTrigger, tools/postbuild.pl)
-G1_METHOD 0x0c07, menu_up
-G1_METHOD 0x0c08, menu_down
+G1_METHOD 0x0c06, menu_clear      ; real GEOS button (GenTrigger, tools/postbuild.pl)
 
 ; ======================================================================
 ; lifecycle
@@ -1693,7 +1691,7 @@ menu_info:
  call open_info
  retf
 
-; the buttons Loeschen, Hoch, Runter
+; the button Loeschen
 menu_clear:
  cmp word [V_BSEG],0
  je .r
@@ -1701,21 +1699,6 @@ menu_clear:
  call do_search
  call repaint
 .r:
- retf
-menu_up:
- mov cx,0xff96                    ; page up
- jmp menu_scroll
-menu_down:
- mov cx,0xff97                    ; page down
-menu_scroll:
- ; as if the key had been pressed: passed on, the view scrolls itself
- push ds
- pop es
- mov ax,0x007b                    ; MSG_META_KBD_CHAR
- xor dx,dx
- xor bp,bp
- mov di,PROCESS_CLASS
- KCALL 489                        ; ObjCallSuperNoLock
  retf
 
 ; ======================================================================
@@ -1943,7 +1926,7 @@ center_es:
  ret
 
 s_iname: db 'Translator',0
-s_iver:  db 'Version 1.4',0
+s_iver:  db 'Version 1.5',0
 s_icopy: db '2026 ',0xA9,' by M',0x9A,'llerjaner',0
 s_iauth: db 'Johannes M',0x9A,'ller, Syhra',0
 s_irich: db 0xA9,' Frank Richter, TU Chemnitz',0

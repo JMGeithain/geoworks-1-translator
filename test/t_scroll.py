@@ -27,8 +27,5 @@ print('  Meldungen', [hex(m[1]) for m in msgs()], 'V_SCR', emu.dg(0xC2))
 assert emu.dg(0xC2) == 0
 emu.state['win'] = (0, 0, W - 1, H - 1); emu.log.clear(); emu.call(0x0049, cx=0x500)
 print('Ansicht wieder oben: Merker', emu.mu.mem_read(seg * 16 + 6048 + 20004, 1)[0])
-# buttons Hoch / Runter: page keys passed on to the view
-emu.log.clear(); emu.call(0x0c08); emu.call(0x0c07)
-print('Knoepfe Runter/Hoch ->', [(hex(e[1]), hex(e[2])) for e in emu.log if e[0] == 'super'])
 emu.log.clear(); emu.key(0x97, 0xff); emu.key(0x91, 0xff)
 print('Tasten Bild ab / Pfeil runter ->', [(hex(e[1]), hex(e[2])) for e in emu.log if e[0] == 'super'])
