@@ -105,7 +105,8 @@ def kernel(n, lib=False):
     elif n == 60:                                # FilePos BX, CX:DX
         files[bx][1] = (cx << 16) | dx
     elif n == 489: log.append(('super', ax, cx))
-    elif n in (73, 74, 76, 212, 310, 316, 336, 346, 355, 446, 447): pass
+    elif n == 336: log.append(('fill', ax, bx, cx, dx))
+    elif n in (73, 74, 76, 212, 310, 316, 346, 355, 446, 447): pass
     elif n == 95:
         assert (ax >> 8) == 0x2a
         y, m, d = state['today']

@@ -1,6 +1,6 @@
 TRANSLATOR - English-German dictionary for GeoWorks 1 (Ensemble 1.2 / 1.28)
 ===========================================================================
-Version 1.5 (English edition)
+Version 1.6 (English edition)
 
 FILES
   TRANSLEN.GEO       the program (name "Translator", icon: two flags)

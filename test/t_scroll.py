@@ -17,7 +17,7 @@ assert docw == W and doch == 34 + emu.dg(0xC6) + 14
 # the user drags the scroll bar: origin 300
 emu.state['win'] = (0, 300, W - 1, 300 + H - 1); emu.log.clear(); emu.call(0x0049, cx=0x500)
 t = texts(); print('Rollbalken auf 300: V_SCR', emu.dg(0xC2), 'Eingabezeile', [x for x in t if x[1] < 34][:2], 'erster Treffer y', [x[1] for x in t if x[1] >= 34][:1])
-assert emu.dg(0xC2) == 300 and any(x[2].startswith('run_') for x in t)
+assert emu.dg(0xC2) == 300 and any(x[2] == 'run' and x[1] < 34 for x in t)
 # click on a visible result (document coordinates from the view)
 ry = struct.unpack('<H', bytes(emu.mu.mem_read(seg * 16 + 4648 + 2 * 10, 2)))[0]
 emu.log.clear(); emu.call(0x00c3, cx=100, dx=300 + ry + 3)

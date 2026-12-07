@@ -1,6 +1,6 @@
 TRANSLATOR - Woerterbuch Deutsch-Englisch fuer GeoWorks 1 (Ensemble 1.2 / 1.28)
 ================================================================================
-Version 1.5
+Version 1.6
 
 DATEIEN
   TRANSLAT.GEO       das Programm (Name "Translator", Symbol: zwei Flaggen)

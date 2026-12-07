@@ -27,5 +27,7 @@ emu.log.clear(); emu.state['win'] = (0, 0, 479, 359); emu.type_text('x')
 emu.state['win'] = (0, 0, 479, 359); emu.key(0x1b, 0xff); emu.log.clear()
 emu.type_text('W' * 30)
 f = [e for e in emu.log if e[0] == 'text' and 0 <= e[2] < 34 and e[3] == 14][-1]
-print('Eingabefeld: %d Zeichen, rechter Rand %d (Feld bis 372)' % (len(f[6]), f[1] + 9 * len(f[6])))
+bar = [e for e in emu.log if e[0] == 'fill' and e[3] - e[1] == 2][-1]
+print('Eingabefeld: %d Zeichen, rechter Rand %d, Schreibmarke x %d..%d y %d..%d (Feld bis 372)' % (len(f[6]), f[1] + 9 * len(f[6]), bar[1], bar[3], bar[2], bar[4]))
+assert bar[1] == f[1] + 9 * len(f[6]) and bar[3] <= 372 and '_' not in f[6]
 assert f[1] + 9 * len(f[6]) <= 372

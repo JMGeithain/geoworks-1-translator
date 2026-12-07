@@ -1299,13 +1299,41 @@ field_row:
  mov si,K_ENT
  rep movsb
  pop ds
- mov al,'_'
- stosb
  mov byte [es:di],0
  pop di
  mov ax,FX+5
  mov bx,BAR_H+8
  call text_msg
+ ; the cursor: a thin black bar behind the text (as in GeoWorks text fields)
+ mov es,[V_BSEG]
+ xor si,si
+ xor cx,cx
+ mov [V_ACCL],cx
+ mov [V_ACCH],cx
+.cw:
+ cmp si,[V_ELEN]
+ jae .cwd
+ mov al,[es:K_ENT+si]
+ call char_units
+ add [V_ACCL],ax
+ adc [V_ACCH],dx
+ inc si
+ jmp .cw
+.cwd:
+ mov ax,[V_ACCL]
+ mov dx,[V_ACCH]
+ mov cx,1000
+ div cx
+ add ax,FX+5
+ push ax
+ xor ax,ax
+ call set_area
+ pop ax
+ mov cx,ax
+ add cx,2
+ mov bx,BAR_H+8
+ mov dx,BAR_H+26
+ call fill
  ; number of results
  cmp word [V_STATE],0
  jne .r
@@ -1486,7 +1514,8 @@ kbd_char:
 .done:
  retf
 .pass:
- mov di,PROCESS_CLASS
+ mov ax,0x007b                    ; MSG_META_KBD_CHAR (to the superclass:
+ mov di,PROCESS_CLASS             ; the view scrolls on page and arrow keys)
  KCALL 489
  retf
 
@@ -1926,7 +1955,7 @@ center_es:
  ret
 
 s_iname: db 'Translator',0
-s_iver:  db 'Version 1.5',0
+s_iver:  db 'Version 1.6',0
 s_icopy: db '2026 ',0xA9,' by M',0x9A,'llerjaner',0
 s_iauth: db 'Johannes M',0x9A,'ller, Syhra',0
 s_irich: db 0xA9,' Frank Richter, TU Chemnitz',0
